@@ -13,10 +13,11 @@ def main(argv=sys.argv[1:]):
         description='Converts html to markdown.',
     )
 
-    parser.add_argument('html', nargs='?', type=argparse.FileType('r'),
-                        default=sys.stdin,
+    parser.add_argument('html', nargs='?', default='-',
                         help="The html file to convert. Defaults to STDIN if not "
                         "provided.")
+    parser.add_argument('--input-encoding',
+                        help="Encoding of the HTML file or standard input.")
     parser.add_argument('-s', '--strip', nargs='*',
                         help="A list of tags to strip. This option can't be used with "
                         "the --convert option.")
@@ -77,7 +78,19 @@ def main(argv=sys.argv[1:]):
                              "'html5lib'.")
 
     args = parser.parse_args(argv)
-    print(markdownify(**vars(args)))
+    options = vars(args)
+    path = options.pop('html')
+    encoding = options.pop('input_encoding')
+    if path == '-' and encoding is None:
+        html = sys.stdin.read()
+    else:
+        try:
+            source = sys.stdin.fileno() if path == '-' else path
+            with open(source, encoding=encoding, closefd=path != '-') as stream:
+                html = stream.read()
+        except (OSError, LookupError, UnicodeError) as error:
+            parser.error(str(error))
+    print(markdownify(html, **options))
 
 
 if __name__ == '__main__':
