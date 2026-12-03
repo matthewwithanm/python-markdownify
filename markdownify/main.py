@@ -63,6 +63,8 @@ def main(argv=sys.argv[1:]):
                         "should be converted to markdown images instead, this option can "
                         "be set to a list of parent tags that should be allowed to "
                         "contain inline images.")
+    parser.add_argument('--table-cell-block-breaks', action='store_true',
+                        help='Separate paragraphs, divs and list items in table cells with <br>.')
     parser.add_argument('--table-infer-header', dest='table_infer_header',
                         action='store_true',
                         help="When a table has no header row (as indicated by '<thead>' "

@@ -195,6 +195,7 @@ class MarkdownConverter(object):
         strong_em_symbol = ASTERISK
         sub_symbol = ''
         sup_symbol = ''
+        table_cell_block_breaks = False
         table_infer_header = False
         wrap = False
         wrap_width = 80
@@ -279,6 +280,9 @@ class MarkdownConverter(object):
             or node.name in {'td', 'th'}  # table cells
         ):
             parent_tags_for_children.add('_inline')
+        if (self.options['table_cell_block_breaks'] and node.name in {'td', 'th'}
+                and self.should_convert_tag(node.name)):
+            parent_tags_for_children.add('_table_cell_blocks')
 
         # if this tag is a preformatted element, add a '_noformat' parent pseudo-tag
         if node.name in {'pre', 'code', 'kbd', 'samp'}:
@@ -289,6 +293,8 @@ class MarkdownConverter(object):
             self.process_element(el, parent_tags=parent_tags_for_children)
             for el in children_to_convert
         ]
+        if '_table_cell_blocks' in parent_tags_for_children and '_noformat' not in parent_tags_for_children:
+            child_strings = self._separate_table_cell_blocks(children_to_convert, child_strings)
 
         # Remove empty string values.
         child_strings = [s for s in child_strings if s]
@@ -732,6 +738,33 @@ class MarkdownConverter(object):
 
     def convert_figcaption(self, el, text, parent_tags):
         return '\n\n' + text.strip() + '\n\n'
+
+    def _separate_table_cell_blocks(self, children, child_strings):
+        lines = []
+        inline = []
+        for child, text in zip(children, child_strings):
+            if not text:
+                continue
+            if child.name in ('div', 'p', 'ul', 'ol', 'li') and self.should_convert_tag(child.name):
+                block = text.strip()
+                if block:
+                    lines.extend([''.join(inline).strip(), block])
+                    inline = []
+            else:
+                inline.append(text)
+        if not lines:
+            return child_strings
+        lines.append(''.join(inline).strip())
+        lines = [line for line in lines if line]
+        if len(lines) < 2:
+            return child_strings
+
+        # A surrounding tag may pass this text through to adjacent words.
+        # Trim whitespace only at the boundaries replaced by a break.
+        original = ''.join(text for text in child_strings if text)
+        leading = original[:len(original) - len(original.lstrip())]
+        trailing = original[len(original.rstrip()):]
+        return [leading + '<br>'.join(lines) + trailing]
 
     def convert_td(self, el, text, parent_tags):
         colspan = 1

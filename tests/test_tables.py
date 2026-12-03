@@ -319,3 +319,39 @@ def test_table_infer_header():
     assert md(table_with_colspan, table_infer_header=True) == '\n\n| Name | | Age |\n| --- | --- | --- |\n| Jill | Smith | 50 |\n| Eve | Jackson | 94 |\n\n'
     assert md(table_with_undefined_colspan, table_infer_header=True) == '\n\n| Name | Age |\n| --- | --- |\n| Jill | Smith |\n\n'
     assert md(table_with_colspan_missing_head, table_infer_header=True) == '\n\n| Name | | Age |\n| --- | --- | --- |\n| Jill | Smith | 50 |\n| Eve | Jackson | 94 |\n\n'
+
+
+def test_table_cell_block_breaks():
+    html = (
+        '<table><tr><th><div>First</div><div>Second</div></th></tr>'
+        '<tr><td><ul><li>Item one</li><li>Item two</li></ul></td></tr></table>'
+    )
+    assert md(html) == '\n\n| First  Second |\n| --- |\n| * Item one * Item two |\n\n'
+    assert md(html, table_cell_block_breaks=True) == (
+        '\n\n| First<br>Second |\n| --- |\n| * Item one<br>* Item two |\n\n'
+    )
+
+
+def test_table_cell_block_breaks_keep_inline_content_and_ignore_empty_blocks():
+    html = (
+        '<table><tr><th>Header</th></tr><tr><td>'
+        'A\n <em>word</em><div><p><b>Bold</b></p><p></p><p>part</p></div>End'
+        '</td></tr></table>'
+    )
+    assert md(html, table_cell_block_breaks=True) == (
+        '\n\n| Header |\n| --- |\n| A *word*<br>**Bold**<br>part<br>End |\n\n'
+    )
+
+
+def test_table_cell_block_breaks_preserve_spaces_around_a_transparent_wrapper():
+    html = (
+        '<table><tr><th>Header</th></tr><tr><td>'
+        'Intro<aside><p>Alpha</p><p>Beta</p></aside>Tail'
+        '</td></tr></table>'
+    )
+    expected = '\n\n| Header |\n| --- |\n| Intro Alpha<br>Beta Tail |\n\n'
+    assert md(html, table_cell_block_breaks=True) == expected
+
+    html = html.replace('aside', 'div')
+    assert md(html, table_cell_block_breaks=True, strip=['div']) == expected
+    assert md(html, table_cell_block_breaks=True, convert=['table', 'tr', 'th', 'td', 'p']) == expected
