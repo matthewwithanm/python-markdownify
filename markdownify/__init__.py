@@ -755,7 +755,16 @@ class MarkdownConverter(object):
         if not lines:
             return child_strings
         lines.append(''.join(inline).strip())
-        return ['<br>'.join(line for line in lines if line)]
+        lines = [line for line in lines if line]
+        if len(lines) < 2:
+            return child_strings
+
+        # A surrounding tag may pass this text through to adjacent words.
+        # Trim whitespace only at the boundaries replaced by a break.
+        original = ''.join(text for text in child_strings if text)
+        leading = original[:len(original) - len(original.lstrip())]
+        trailing = original[len(original.rstrip()):]
+        return [leading + '<br>'.join(lines) + trailing]
 
     def convert_td(self, el, text, parent_tags):
         colspan = 1
