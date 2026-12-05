@@ -1,5 +1,6 @@
 from _typeshed import Incomplete
 from typing import Callable, Union
+from bs4 import Tag
 
 ATX: str
 ATX_CLOSED: str
@@ -21,7 +22,7 @@ def markdownify(
     bs4_options: str = ...,
     bullets: str = ...,
     code_language: str = ...,
-    code_language_callback: Union[Callable[[Incomplete], Union[str, None]], None] = ...,
+    code_language_callback: Union[Callable[[Tag], Union[str, None]], None] = ...,
     convert: Union[list[str], None] = ...,
     default_title: bool = ...,
     escape_asterisks: bool = ...,
@@ -49,7 +50,7 @@ class MarkdownConverter:
         bs4_options: str = ...,
         bullets: str = ...,
         code_language: str = ...,
-        code_language_callback: Union[Callable[[Incomplete], Union[str, None]], None] = ...,
+        code_language_callback: Union[Callable[[Tag], Union[str, None]], None] = ...,
         convert: Union[list[str], None] = ...,
         default_title: bool = ...,
         escape_asterisks: bool = ...,
