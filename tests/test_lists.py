@@ -87,3 +87,19 @@ def test_bullets():
 
 def test_li_text():
     assert md('<ul><li>foo <a href="#">bar</a></li><li>foo bar  </li><li>foo <b>bar</b>   <i>space</i>.</ul>') == '\n\n* foo [bar](#)\n* foo bar\n* foo **bar** *space*.\n'
+
+
+def test_ordered_list_start_allows_surrounding_whitespace():
+    html = '<ol start="  9  "><li>Apple</li><li>Banana</li></ol>'
+    assert md(html).strip() == '9. Apple\n10. Banana'
+
+
+def test_ordered_list_invalid_numeric_start_uses_default():
+    html = '<ol start="\u00b2"><li>Apple</li><li>Banana</li></ol>'
+    assert md(html).strip() == '1. Apple\n2. Banana'
+
+
+def test_ordered_list_start_keeps_zero_and_sign_behavior():
+    assert md('<ol start="0"><li>Apple</li></ol>').strip() == '0. Apple'
+    assert md('<ol start="-2"><li>Apple</li></ol>').strip() == '1. Apple'
+    assert md('<ol start="+2"><li>Apple</li></ol>').strip() == '1. Apple'

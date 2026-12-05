@@ -635,8 +635,9 @@ class MarkdownConverter(object):
         # determine list item bullet character to use
         parent = el.parent
         if parent is not None and parent.name == 'ol':
-            if parent.get("start") and str(parent.get("start")).isnumeric():
-                start = int(parent.get("start"))
+            start_value = str(parent.get('start', '')).strip(' \t\n\r\f')
+            if re.fullmatch(r'[0-9]+', start_value):
+                start = int(start_value)
             else:
                 start = 1
             bullet = '%s.' % (start + len(el.find_previous_siblings('li')))
