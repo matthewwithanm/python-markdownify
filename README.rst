@@ -109,13 +109,15 @@ code_language
 code_language_callback
   When the HTML code contains ``pre`` tags that in some way provide the code
   language, for example as class, this callback can be used to extract the
-  language from the tag and prefix it to the converted ``pre`` tag.
-  The callback gets one single argument, a BeautifulSoup object, and returns
-  a string containing the code language, or ``None``.
+  language from the tag and use it in the opening Markdown code fence.
+  The callback receives the current Beautiful Soup ``Tag`` for the
+  ``<pre>`` element, not the enclosing document. Return a language string or
+  ``None`` to fall back to ``code_language``.
   An example to use the class name as code language could be::
 
     def callback(el):
-        return el['class'][0] if el.has_attr('class') else None
+        classes = el.get_attribute_list('class')
+        return classes[0] if classes else None
 
   Defaults to ``None``.
 
