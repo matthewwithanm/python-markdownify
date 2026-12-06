@@ -199,6 +199,14 @@ change.
 The function that handles a HTML tag named ``abc`` is called
 ``convert_abc(self, el, text, parent_tags)`` and returns a string
 containing the converted HTML tag.
+The converter calls overrides with ``parent_tags`` as a keyword argument.
+This is the set of ancestor tag names and conversion context, not the Boolean
+``convert_as_inline`` found in older examples. If an existing subclass raises
+``TypeError: ... got an unexpected keyword argument 'parent_tags'``, update
+the override signature and pass ``parent_tags`` unchanged to ``super()``.
+For example, forwarding it to ``convert_img()`` preserves the distinction
+between a standalone image and the alternative text used in an inline context.
+
 The ``MarkdownConverter`` object will handle the conversion based on the
 function names:
 
