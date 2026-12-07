@@ -61,7 +61,7 @@ def main(argv=sys.argv[1:]):
                         help="Images are converted to their alt-text when the images are "
                         "located inside headlines or table cells. If some inline images "
                         "should be converted to markdown images instead, this option can "
-                        "be set to a list of parent tags that should be allowed to "
+                        "be set to a list of ancestor tags that should be allowed to "
                         "contain inline images.")
     parser.add_argument('--table-infer-header', dest='table_infer_header',
                         action='store_true',

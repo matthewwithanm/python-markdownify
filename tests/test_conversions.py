@@ -377,3 +377,25 @@ def test_spaces():
     assert md(' <ol> <li> x </li> <li> y </li> </ol> ') == '\n\n1. x\n2. y\n'
     assert md(' <ul> <li> x </li> <li> y </li> </ol> ') == '\n\n* x\n* y\n'
     assert md('test <pre> foo </pre> bar') == 'test\n\n```\n foo\n```\n\nbar'
+
+
+def test_keep_inline_image_in_heading_through_wrapper():
+    html = '<h3><em><span><img src="/logo.png" alt="Logo"></span></em></h3>'
+    assert md(html) == '\n\n### *Logo*\n\n'
+    assert md(html, keep_inline_images_in=['h3']) == '\n\n### *![Logo](/logo.png)*\n\n'
+
+
+def test_keep_inline_image_in_table_cell_through_wrapper():
+    html = '<table><tr><td><span><img src="/logo.png" alt="Logo"></span></td></tr></table>'
+    assert 'Logo' in md(html, keep_inline_images_in=['th'])
+    assert '![Logo]' not in md(html, keep_inline_images_in=['th'])
+    assert '![Logo](/logo.png)' in md(html, keep_inline_images_in=['td'])
+    assert '![Logo](/logo.png)' in md(html, keep_inline_images_in=['span'])
+
+
+def test_keep_inline_video_in_heading_through_wrapper():
+    html = '<h3><span><video src="/demo.mp4" poster="/poster.png">Demo</video></span></h3>'
+    assert md(html) == '\n\n### Demo\n\n'
+    assert md(html, keep_inline_images_in=['h3']) == (
+        '\n\n### [![Demo](/poster.png)](/demo.mp4)\n\n'
+    )

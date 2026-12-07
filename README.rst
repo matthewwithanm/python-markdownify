@@ -135,7 +135,7 @@ escape_misc
 keep_inline_images_in
   Images are converted to their alt-text when the images are located inside
   headlines or table cells. If some inline images should be converted to
-  markdown images instead, this option can be set to a list of parent tags
+  markdown images instead, this option can be set to a list of ancestor tags
   that should be allowed to contain inline images, for example ``['td']``.
   Defaults to an empty list.
 
