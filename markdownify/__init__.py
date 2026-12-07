@@ -586,14 +586,14 @@ class MarkdownConverter(object):
         title = el.attrs.get('title', None) or ''
         title_part = ' "%s"' % title.replace('"', r'\"') if title else ''
         if ('_inline' in parent_tags
-                and el.parent.name not in self.options['keep_inline_images_in']):
+                and parent_tags.isdisjoint(self.options['keep_inline_images_in'])):
             return alt
 
         return '![%s](%s%s)' % (alt, src, title_part)
 
     def convert_video(self, el, text, parent_tags):
         if ('_inline' in parent_tags
-                and el.parent.name not in self.options['keep_inline_images_in']):
+                and parent_tags.isdisjoint(self.options['keep_inline_images_in'])):
             return text
         src = el.attrs.get('src', None) or ''
         if not src:
