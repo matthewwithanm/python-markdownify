@@ -1,5 +1,7 @@
 from _typeshed import Incomplete
-from typing import Callable, Union
+from typing import Any, Callable, Union
+
+_BS4Options = Union[str, list[str], dict[str, Any]]
 
 ATX: str
 ATX_CLOSED: str
@@ -18,7 +20,7 @@ STRIP_ONE: str
 def markdownify(
     html: str,
     autolinks: bool = ...,
-    bs4_options: str = ...,
+    bs4_options: _BS4Options = ...,
     bullets: str = ...,
     code_language: str = ...,
     code_language_callback: Union[Callable[[Incomplete], Union[str, None]], None] = ...,
@@ -46,7 +48,7 @@ class MarkdownConverter:
     def __init__(
         self,
         autolinks: bool = ...,
-        bs4_options: str = ...,
+        bs4_options: _BS4Options = ...,
         bullets: str = ...,
         code_language: str = ...,
         code_language_callback: Union[Callable[[Incomplete], Union[str, None]], None] = ...,
