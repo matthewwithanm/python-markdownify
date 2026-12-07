@@ -55,6 +55,11 @@ MarkdownConverter(
 ).convert("")
 
 html = '<b>test</b>'
+markdownify(html, bs4_options=['html.parser'])
+markdownify(html, bs4_options={'features': 'html.parser'})
+MarkdownConverter(bs4_options=['html.parser']).convert(html)
+MarkdownConverter(bs4_options={'features': 'html.parser', 'multi_valued_attributes': None}).convert(html)
+
 soup = BeautifulSoup(html, 'html.parser')
 MarkdownConverter().convert_soup(soup) == '**test**'
 
