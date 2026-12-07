@@ -27,6 +27,13 @@ def test_ignore_comments_with_other_tags():
     assert text == "[example link](http://example.com/)"
 
 
+def test_ignore_whitespace_around_comments_between_blocks():
+    assert md('<p>a</p>\n<!-- c -->\n<!-- c -->\n<p>b</p>') == '\n\na\n\nb\n\n'
+    assert md('<div>a</div> <!-- c --> <div>b</div>') == '\n\na\n\nb\n\n'
+    assert md('<div><!-- c --> <p>a</p> <!-- c --></div>') == '\n\na\n\n'
+    assert md('<b>a</b> <!-- c --> <b>b</b>') == '**a**  **b**'
+
+
 def test_code_with_tricky_content():
     assert md('<code>></code>') == "`>`"
     assert md('<code>/home/</code><b>username</b>') == "`/home/`**username**"
