@@ -358,6 +358,7 @@ def test_sup():
 def test_lang():
     assert md('<pre>test\n    foo\nbar</pre>', code_language='python') == '\n\n```python\ntest\n    foo\nbar\n```\n\n'
     assert md('<pre><code>test\n    foo\nbar</code></pre>', code_language='javascript') == '\n\n```javascript\ntest\n    foo\nbar\n```\n\n'
+    assert md('<pre>test</pre>', code_language='java\nscript') == '\n\n```javascript\ntest\n```\n\n'
 
 
 def test_lang_callback():
@@ -367,6 +368,11 @@ def test_lang_callback():
     assert md('<pre class="python">test\n    foo\nbar</pre>', code_language_callback=callback) == '\n\n```python\ntest\n    foo\nbar\n```\n\n'
     assert md('<pre class="javascript"><code>test\n    foo\nbar</code></pre>', code_language_callback=callback) == '\n\n```javascript\ntest\n    foo\nbar\n```\n\n'
     assert md('<pre class="javascript"><code class="javascript">test\n    foo\nbar</code></pre>', code_language_callback=callback) == '\n\n```javascript\ntest\n    foo\nbar\n```\n\n'
+
+    # a language read out of the document must not be able to keep the fence
+    # from opening, or make it longer than the closing fence
+    assert md('<pre class="py```thon">test</pre>', code_language_callback=callback) == '\n\n```python\ntest\n```\n\n'
+    assert md('<pre class="```">test</pre>', code_language_callback=callback) == '\n\n```\ntest\n```\n\n'
 
 
 def test_spaces():

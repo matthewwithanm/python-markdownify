@@ -45,6 +45,10 @@ re_escape_misc_list_items = re.compile(r'((?:\s|^)[0-9]{1,9})([.)](?:\s|$))')
 # Find consecutive backtick sequences in a string
 re_backtick_runs = re.compile(r'`+')
 
+# Characters that cannot appear in the info string of a backtick code fence:
+# the info string may not contain a backtick, and it ends at the line break
+re_code_language_invalid = re.compile(r'[`\r\n]')
+
 # Heading styles
 ATX = 'atx'
 ATX_CLOSED = 'atx_closed'
@@ -693,6 +697,10 @@ class MarkdownConverter(object):
 
         if self.options['code_language_callback']:
             code_language = self.options['code_language_callback'](el) or code_language
+
+        # a language carrying a backtick or a line break would keep the fence
+        # from opening, leaving the code to be parsed as markdown
+        code_language = re_code_language_invalid.sub('', code_language)
 
         if self.options['strip_pre'] == STRIP:
             text = strip_pre(text)  # remove all leading/trailing newlines
