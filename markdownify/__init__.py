@@ -14,7 +14,7 @@ re_newline_whitespace = re.compile(r'(?<![\t \r\n])[\t \r\n]*[\r\n][\t \r\n]*')
 re_html_heading = re.compile(r'h(\d+)')
 re_pre_lstrip1 = re.compile(r'^ *\n')
 re_pre_rstrip1 = re.compile(r'\n *$')
-re_pre_lstrip = re.compile(r'^[ \n]*\n')
+re_pre_lstrip = re.compile(r'^(?:[ \n]|\r(?=\n))*\n')
 re_pre_rstrip = re.compile(r'[ \n]*$')
 
 # Pattern for creating convert_<tag> function names from tag names
@@ -76,8 +76,11 @@ def strip1_pre(text):
 def strip_pre(text):
     """Strip all leading and trailing newlines from a <pre> string."""
     text = re_pre_lstrip.sub('', text)
-    text = text.rstrip(' \n')
-    return text
+    end = len(text)
+    while end and text[end - 1] in ' \n':
+        # Drop CR only when it is part of a CRLF line ending.
+        end -= 2 if end > 1 and text[end - 2:end] == '\r\n' else 1
+    return text[:end]
 
 
 def chomp(text):
