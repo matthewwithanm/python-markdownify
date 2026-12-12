@@ -548,13 +548,16 @@ class MarkdownConverter(object):
         text = re_all_whitespace.sub(' ', text)
         if '_inline' in parent_tags:
             return ' ' + text + ' '
+        if 'dl' not in parent_tags:
+            return '\n\n%s\n' % text if text else '\n'
+
+        # Adjacent terms in Markdown Extra share the following definition.
+        previous = _prev_block_content_sibling(el)
+        same_group = isinstance(previous, Tag) and previous.name == 'dt'
         if not text:
-            return '\n'
-
-        # TODO - format consecutive <dt> elements as directly adjacent lines):
-        #   https://michelf.ca/projects/php-markdown/extra/#def-list
-
-        return '\n\n%s\n' % text
+            return '' if same_group else '\n'
+        prefix = '\n' if same_group else '\n\n'
+        return prefix + text + '\n'
 
     def convert_hN(self, n, el, text, parent_tags):
         # convert_hN() converts <hN> tags, where N is any integer

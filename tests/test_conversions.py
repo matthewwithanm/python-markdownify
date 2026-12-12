@@ -109,6 +109,29 @@ def test_code():
     assert md('foo<code> `bar` </code>baz') == 'foo `` `bar` `` baz'
 
 
+def test_dl_shared_definition():
+    source = '<dl><dt>Term A</dt><dt>Term B</dt><dd>Shared definition</dd></dl>'
+    assert md(source) == '\n\nTerm A\nTerm B\n:   Shared definition\n\n'
+
+
+def test_dl_shared_definition_in_div_groups():
+    source = (
+        '<dl><div><dt>Term A</dt>\n<!-- comment --><dt><em>Term B</em></dt>'
+        '<dd>Shared definition</dd></div><div><dt>Term C</dt><dd>Other</dd></div></dl>'
+    )
+    assert md(source) == '\n\nTerm A\n*Term B*\n:   Shared definition\n\nTerm C\n:   Other\n\n'
+
+
+def test_dl_empty_term_inside_group():
+    source = '<dl><dt>Term A</dt><dt><span> </span></dt><dt>Term B</dt><dd>Shared</dd></dl>'
+    assert md(source) == '\n\nTerm A\nTerm B\n:   Shared\n\n'
+
+
+def test_dl_empty_term_at_start_of_group():
+    source = '<dl><dt>Term A</dt><dd>First</dd><dt></dt><dt>Term B</dt><dd>Second</dd></dl>'
+    assert md(source) == '\n\nTerm A\n:   First\n\nTerm B\n:   Second\n\n'
+
+
 def test_dl():
     assert md('<dl><dt>term</dt><dd>definition</dd></dl>') == '\n\nterm\n:   definition\n\n'
     assert md('<dl><dt><p>te</p><p>rm</p></dt><dd>definition</dd></dl>') == '\n\nte rm\n:   definition\n\n'
