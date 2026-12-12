@@ -36,6 +36,19 @@ def test_a_shortcut():
     assert text == '<http://google.com>'
 
 
+def test_a_shortcut_leading_space():
+    assert md('See<a href="https://example.org"> https://example.org</a>') == 'See <https://example.org>'
+
+
+def test_a_shortcut_trailing_space():
+    assert md('<a href="https://example.org">https://example.org </a>now') == '<https://example.org> now'
+
+
+def test_a_shortcut_spaces_with_underscore():
+    html = 'See<a href="https://example.org/a_b"> https://example.org/a_b </a>now'
+    assert md(html) == 'See <https://example.org/a_b> now'
+
+
 def test_a_no_autolinks():
     assert md('<a href="https://google.com">https://google.com</a>', autolinks=False) == '[https://google.com](https://google.com)'
 
