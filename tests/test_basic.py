@@ -38,6 +38,17 @@ def test_strip_pre_whitespace_semantics(text, expected):
     assert markdownify('<pre>' + text + '</pre>') == expected_markdown
 
 
+@pytest.mark.parametrize('text, expected', [
+    ('\r\n\r\n  first\r\n  second\r\n\r\n', '  first\r\n  second'),
+    (' \r\n  value \r\n  ', '  value'),
+    ('\r\n\n\r\n  \r\n', ''),
+    ('  value\r\n', '  value'),
+    ('  value\r \n', '  value\r'),
+])
+def test_strip_pre_crlf_boundaries(text, expected):
+    assert markdownify('<pre>' + text + '</pre>') == '```\n' + expected + '\n```'
+
+
 def test_strip_pre_long_indentation():
     # A space run followed by text must not restart a trailing-whitespace
     # search at every position. The linear implementation takes milliseconds;
