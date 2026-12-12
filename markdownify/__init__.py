@@ -479,6 +479,12 @@ class MarkdownConverter(object):
             return text + ' ' if text else ' '
 
         if self.options['newline_style'].lower() == BACKSLASH:
+            # Markdown hard-break syntax is literal at the end of a paragraph.
+            if (el.parent is not None and el.parent.name == 'p'
+                    and self.should_convert_tag('p')
+                    and not text.strip(' \t\r\n')
+                    and _next_block_content_sibling(el) is None):
+                return '<br>'
             return '\\\n' + text
         else:
             return '  \n' + text
