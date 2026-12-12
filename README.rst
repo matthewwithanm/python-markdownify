@@ -74,7 +74,7 @@ heading_style
   ``SETEXT``). Defaults to ``UNDERLINED``.
 
 bullets
-  An iterable (string, list, or tuple) of bullet styles to be used. If the
+  A non-empty iterable (string, list, or tuple) of bullet styles. If the
   iterable only contains one item, it will be used regardless of how deeply
   lists are nested. Otherwise, the bullet will alternate based on nesting
   level. Defaults to ``'*+-'``.

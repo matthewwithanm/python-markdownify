@@ -647,6 +647,8 @@ class MarkdownConverter(object):
                     depth += 1
                 el = el.parent
             bullets = self.options['bullets']
+            if not bullets:
+                raise ValueError('bullets must contain at least one bullet style')
             bullet = bullets[depth % len(bullets)]
         bullet = bullet + ' '
         bullet_width = len(bullet)

@@ -1,3 +1,8 @@
+from io import StringIO
+
+import pytest
+
+from markdownify.main import main
 from .utils import md
 
 
@@ -66,6 +71,20 @@ def test_ul():
      </li>
  </ul>""") == '\n\n* a\n* b\n* c\n'
     assert md('<ul><li><p>first para</p><p>second para</p></li><li><p>third para</p><p>fourth para</p></li></ul>') == '\n\n* first para\n\n  second para\n* third para\n\n  fourth para\n'
+
+
+@pytest.mark.parametrize('bullets', ['', [], ()])
+def test_empty_bullets(bullets):
+    with pytest.raises(ValueError, match='bullets'):
+        md('<ul><li>item</li></ul>', bullets=bullets)
+
+
+def test_empty_bullets_cli(capsys, monkeypatch):
+    monkeypatch.setattr('sys.stdin', StringIO('<ul><li>item</li></ul>'))
+    with pytest.raises(SystemExit) as error:
+        main(['--bullets', ''])
+    assert error.value.code == 2
+    assert 'error: --bullets' in capsys.readouterr().err
 
 
 def test_inline_ul():
