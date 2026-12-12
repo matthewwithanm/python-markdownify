@@ -77,6 +77,8 @@ def main(argv=sys.argv[1:]):
                              "'html5lib'.")
 
     args = parser.parse_args(argv)
+    if not args.bullets:
+        parser.error('--bullets must contain at least one bullet style')
     print(markdownify(**vars(args)))
 
 
