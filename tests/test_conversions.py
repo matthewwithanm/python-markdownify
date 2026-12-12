@@ -1,4 +1,4 @@
-from markdownify import ATX, ATX_CLOSED, BACKSLASH, SPACES, UNDERSCORE
+from markdownify import ATX, ATX_CLOSED, BACKSLASH, SPACES, UNDERSCORE, markdownify
 from .utils import md
 
 
@@ -84,6 +84,15 @@ def test_br():
     # html.parser may nest text inside <br> when mixing <br> and <br />; text must not be lost
     assert md('a<br>b<br />c') == 'a  \nb  \nc'
     assert md('a<br>b<br />c', newline_style=BACKSLASH) == 'a\\\nb\\\nc'
+
+
+def test_terminal_br_in_paragraph_with_backslash_style():
+    assert markdownify('<p>One<br></p>', newline_style=BACKSLASH) == 'One<br>'
+    assert markdownify('<p>One<br> <!-- comment --> </p><p>Two</p>', newline_style=BACKSLASH) == 'One<br>\n\nTwo'
+    assert markdownify('<p>One<br>Two<br></p>', newline_style=BACKSLASH, wrap=True) == 'One\\\nTwo<br>'
+    assert markdownify('<p>One<br>Two<br /></p>', newline_style=BACKSLASH) == 'One\\\nTwo<br>'
+    assert markdownify('<p>One<br></p>', newline_style=BACKSLASH, strip=['br']) == 'One'
+    assert markdownify('<p>One<br></p>', newline_style=SPACES) == 'One'
 
 
 def test_code():
