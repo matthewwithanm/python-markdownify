@@ -12,6 +12,16 @@ def test_chomp():
     assert md(' <b>  s  </b> ') == '  **s**  '
 
 
+def test_inline_space_between_words():
+    assert md('one<i> </i>two') == 'one two'
+    assert md('one<strong>  </strong>two') == 'one two'
+    assert md('one<i></i>two') == 'onetwo'
+    assert md('one <i> </i>two') == 'one two'
+    assert md('one<i> </i> two') == 'one two'
+    assert md('<i> </i>two') == 'two'
+    assert md('one<i> </i>') == 'one'
+
+
 def test_nested():
     text = md('<p>This is an <a href="http://example.com/">example link</a>.</p>')
     assert text == '\n\nThis is an [example link](http://example.com/).\n\n'

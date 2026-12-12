@@ -109,6 +109,12 @@ def abstract_inline_conversion(markup_fn):
             markup_suffix = markup_prefix
         if '_noformat' in parent_tags:
             return text
+        if text == ' ':
+            # Keep a separator between plain text nodes without wrapping it in markup.
+            left, right = el.previous_sibling, el.next_sibling
+            if (type(left) is NavigableString and type(right) is NavigableString
+                    and left and right and not left[-1].isspace() and not right[0].isspace()):
+                return text
         prefix, suffix, text = chomp(text)
         if not text:
             return ''
