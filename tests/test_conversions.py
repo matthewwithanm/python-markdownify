@@ -1,3 +1,5 @@
+import pytest
+
 from markdownify import ATX, ATX_CLOSED, BACKSLASH, SPACES, UNDERSCORE
 from .utils import md
 
@@ -258,6 +260,26 @@ def test_video():
     assert md('<video><source src="/path/to/video.mp4"/>text</video>') == '[text](/path/to/video.mp4)'
     assert md('<video poster="/path/to/img.jpg">text</video>') == '![text](/path/to/img.jpg)'
     assert md('<video>text</video>') == 'text'
+
+
+@pytest.mark.parametrize('html', [
+    '<video controls src="demo.mp4"></video>',
+    '<video controls><source src="demo.mp4" type="video/mp4"></video>',
+    '<video src="demo.mp4"> \n\t </video>',
+    '<video src="demo.mp4"><!-- Fallback omitted --></video>',
+])
+def test_video_without_fallback_text(html):
+    assert md(html) == '[Video](demo.mp4)'
+
+
+def test_video_existing_fallback_and_poster():
+    assert md('<video src="demo.mp4"><b>Watch demo</b></video>') == '[**Watch demo**](demo.mp4)'
+    assert md('<video src="demo.mp4" poster="preview.jpg"></video>') == '[![](preview.jpg)](demo.mp4)'
+    assert md('<video poster="preview.jpg"></video>') == '![](preview.jpg)'
+    assert md('<video></video>') == ''
+    assert md('<h2><video src="demo.mp4"></video></h2>') == ''
+    assert md('<h2><video src="demo.mp4"></video></h2>', heading_style=ATX,
+              keep_inline_images_in=['h2']) == '\n\n## [Video](demo.mp4)\n\n'
 
 
 def test_kbd():

@@ -604,7 +604,7 @@ class MarkdownConverter(object):
         if src and poster:
             return '[![%s](%s)](%s)' % (text, poster, src)
         if src:
-            return '[%s](%s)' % (text, src)
+            return '[%s](%s)' % (text if text.strip() else 'Video', src)
         if poster:
             return '![%s](%s)' % (text, poster)
         return text
