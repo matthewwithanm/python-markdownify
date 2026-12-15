@@ -74,4 +74,12 @@ def test_misc():
     assert md('1)x', escape_misc=True) == r'1)x'
     assert md('not a number) x', escape_misc=True) == r'not a number) x'
     assert md('|not table|', escape_misc=True) == r'\|not table\|'
+    # a '!' at the end of a text node would otherwise pair with the '[' of an
+    # adjacent link conversion and turn the link into an image
+    assert md('x!<a href="link">text</a>', escape_misc=True) == r'x\![text](link)'
+    assert md('x!<video src="link"></video>', escape_misc=True) == r'x\![](link)'
+    assert md('<table><tr><td><h1>x! </h1><a href="link">y</a></td></tr></table>', escape_misc=True) == '\n\n|  |\n| --- |\n| x\\![y](link) |\n\n'
+    assert md('a!', escape_misc=True) == r'a\!'
+    assert md('a!b', escape_misc=True) == r'a!b'
+    assert md('a! b', escape_misc=True) == r'a! b'
     assert md(r'\ &lt;foo> &amp;amp; | ` `', escape_misc=False) == r'\ <foo> &amp; | ` `'
