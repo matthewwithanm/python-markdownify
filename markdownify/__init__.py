@@ -1,5 +1,5 @@
 from bs4 import BeautifulSoup, Comment, Doctype, NavigableString, Tag
-from textwrap import fill
+from textwrap import TextWrapper
 import re
 
 
@@ -64,6 +64,12 @@ LSTRIP = 'lstrip'
 RSTRIP = 'rstrip'
 STRIP = 'strip'
 STRIP_ONE = 'strip_one'
+
+
+class _ParagraphTextWrapper(TextWrapper):
+    """Keep a standalone dash sequence with the preceding word."""
+
+    wordsep_simple_re = re.compile(r'(?<! )((?! +-+(?: |$)) +)')
 
 
 def strip1_pre(text):
@@ -672,17 +678,18 @@ class MarkdownConverter(object):
             # from <br> tags.  Newlines in the input have already been
             # replaced by spaces.
             if self.options['wrap_width'] is not None:
+                wrapper = _ParagraphTextWrapper(
+                    width=self.options['wrap_width'],
+                    break_long_words=False,
+                    break_on_hyphens=False,
+                )
                 lines = text.split('\n')
                 new_lines = []
                 for line in lines:
                     line = line.lstrip(' \t\r\n')
                     line_no_trailing = line.rstrip()
                     trailing = line[len(line_no_trailing):]
-                    line = fill(line,
-                                width=self.options['wrap_width'],
-                                break_long_words=False,
-                                break_on_hyphens=False)
-                    new_lines.append(line + trailing)
+                    new_lines.append(wrapper.fill(line) + trailing)
                 text = '\n'.join(new_lines)
         return '\n\n%s\n\n' % text if text else ''
 

@@ -287,6 +287,13 @@ def test_p():
     assert md('<p>&nbsp;x y</p>', wrap=True, wrap_width=80) == '\n\n\u00a0x y\n\n'
 
 
+def test_wrapped_paragraph_keeps_dash_with_preceding_word():
+    assert md('<p>Compute 10 - 2</p>', wrap=True, wrap_width=10) == '\n\nCompute\n10 - 2\n\n'
+    assert md('<p>Compute 10 - 2</p>', wrap=True, wrap_width=12) == '\n\nCompute 10 -\n2\n\n'
+    assert md('<p>Some text ---</p>', wrap=True, wrap_width=9) == '\n\nSome\ntext ---\n\n'
+    assert md('<p><code>Compute 10 - 2</code></p>', wrap=True, wrap_width=11) == '\n\n`Compute\n10 - 2`\n\n'
+
+
 def test_pre():
     assert md('<pre>test\n    foo\nbar</pre>') == '\n\n```\ntest\n    foo\nbar\n```\n\n'
     assert md('<pre><code>test\n    foo\nbar</code></pre>') == '\n\n```\ntest\n    foo\nbar\n```\n\n'
