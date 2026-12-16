@@ -458,6 +458,18 @@ class MarkdownConverter(object):
 
     convert_b = abstract_inline_conversion(lambda self: 2 * self.options['strong_em_symbol'])
 
+    def _wrap_inline_content(self, el, text, parent_tags):
+        if not self.options['wrap'] or self.options['wrap_width'] is None or '_noformat' in parent_tags:
+            return text
+        # Nested blocks have already been formatted. Reflowing them here
+        # could split a heading or strip indentation from a code block.
+        for child in el.descendants:
+            if not isinstance(child, Tag):
+                continue
+            if should_remove_whitespace_outside(child) or child.name in ('hr', 'figure', 'figcaption', 'caption'):
+                return text
+        return self._wrap_text(text)
+
     def convert_blockquote(self, el, text, parent_tags):
         # handle some early-exit scenarios
         text = (text or '').strip(' \t\r\n')
@@ -465,6 +477,8 @@ class MarkdownConverter(object):
             return ' ' + text + ' '
         if not text:
             return "\n"
+
+        text = self._wrap_inline_content(el, text, parent_tags)
 
         # indent lines with blockquote marker
         def _indent_for_blockquote(match):
@@ -509,6 +523,7 @@ class MarkdownConverter(object):
         if '_inline' in parent_tags:
             return ' ' + text.strip() + ' '
         text = text.strip()
+        text = self._wrap_inline_content(el, text, parent_tags)
         return '\n\n%s\n\n' % text if text else ''
 
     convert_article = convert_div
@@ -666,7 +681,10 @@ class MarkdownConverter(object):
     def convert_p(self, el, text, parent_tags):
         if '_inline' in parent_tags:
             return ' ' + text.strip(' \t\r\n') + ' '
-        text = text.strip(' \t\r\n')
+        text = self._wrap_text(text.strip(' \t\r\n'))
+        return '\n\n%s\n\n' % text if text else ''
+
+    def _wrap_text(self, text):
         if self.options['wrap']:
             # Preserve newlines (and preceding whitespace) resulting
             # from <br> tags.  Newlines in the input have already been
@@ -684,7 +702,7 @@ class MarkdownConverter(object):
                                 break_on_hyphens=False)
                     new_lines.append(line + trailing)
                 text = '\n'.join(new_lines)
-        return '\n\n%s\n\n' % text if text else ''
+        return text
 
     def convert_pre(self, el, text, parent_tags):
         if not text:
