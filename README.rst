@@ -145,8 +145,10 @@ table_infer_header
   Defaults to ``False``, which leaves the header row empty.
 
 wrap, wrap_width
-  If ``wrap`` is set to ``True``, all text paragraphs are wrapped at
-  ``wrap_width`` characters. Defaults to ``False`` and ``80``.
+  If ``wrap`` is set to ``True``, paragraphs are wrapped at ``wrap_width``
+  characters. This also applies to ``<blockquote>``, ``<div>``, ``<section>``
+  and ``<article>`` elements containing only text and inline markup.
+  Blockquote markers are added after wrapping. Defaults to ``False`` and ``80``.
   Use with ``newline_style=BACKSLASH`` to keep line breaks in paragraphs.
   A `wrap_width` value of `None` reflows lines to unlimited line length.
 

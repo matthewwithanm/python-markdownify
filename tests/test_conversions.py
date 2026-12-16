@@ -76,6 +76,21 @@ def test_blockquote_nested():
     assert text == '\n> And she was like\n> > Hello\n\n'
 
 
+def test_blockquote_wrap():
+    html = '<blockquote>four five six seven</blockquote>'
+    assert md(html, wrap=True, wrap_width=10) == '\n> four five\n> six seven\n\n'
+    assert md(html, wrap_width=10) == '\n> four five six seven\n\n'
+    assert md(html, wrap=True, wrap_width=None) == '\n> four five six seven\n\n'
+
+
+def test_blockquote_wrap_with_break():
+    html = '<blockquote>one two three<br>four five six</blockquote>'
+    assert md(html, wrap=True, wrap_width=10) == '\n> one two\n> three  \n> four five\n> six\n\n'
+    assert md(html, wrap=True, wrap_width=10, newline_style=BACKSLASH) == '\n> one two\n> three\\\n> four five\n> six\n\n'
+    html = '<blockquote>one two&nbsp;<br>three</blockquote>'
+    assert md(html, wrap=True, wrap_width=7) == '\n> one\n> two\u00a0  \n> three\n\n'
+
+
 def test_br():
     assert md('a<br />b<br />c') == 'a  \nb  \nc'
     assert md('a<br />b<br />c', newline_style=BACKSLASH) == 'a\\\nb\\\nc'
@@ -136,6 +151,22 @@ def test_div_section_article():
         assert md(f'123<{tag}>\n4\n5\n6\n</{tag}>789') == '123\n\n4\n5\n6\n\n789'
         assert md(f'123<{tag}>\n<p>\n4\n5\n6\n</p>\n</{tag}>789') == '123\n\n4\n5\n6\n\n789'
         assert md(f'<{tag}><h1>title</h1>body</{{tag}}>', heading_style=ATX) == '\n\n# title\n\nbody\n\n'
+
+
+def test_div_section_article_wrap():
+    for tag in ['div', 'section', 'article']:
+        html = f'<{tag}>one <em>two</em> three four</{tag}>'
+        assert md(html, wrap=True, wrap_width=10) == '\n\none *two*\nthree four\n\n'
+
+
+def test_wrap_preserves_nested_blocks():
+    html = '<div><blockquote><p>four five six seven</p></blockquote></div>'
+    assert md(html, wrap=True, wrap_width=10) == '\n\n> four five\n> six seven\n\n'
+    html = '<blockquote><pre>  one two three</pre></blockquote>'
+    assert md(html, wrap=True, wrap_width=10) == '\n> ```\n>   one two three\n> ```\n\n'
+    html = '<pre><div>one two three</div></pre>'
+    assert md(html, wrap=True, wrap_width=10) == '\n\n```\none two three\n```\n\n'
+    assert md('<td><div>one two three</div></td>', wrap=True, wrap_width=10) == ' one two three |'
 
 
 def test_em():
