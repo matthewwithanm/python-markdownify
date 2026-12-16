@@ -31,16 +31,16 @@ re_escape_misc_chars = re.compile(r'([]\\&<`[>~=+|])')
 # and followed by whitespace or start/end of fragment, as it
 # might be confused with an underline of a header, or with a
 # list marker
-re_escape_misc_dash_sequences = re.compile(r'(\s|^)(-+(?:\s|$))')
+re_escape_misc_dash_sequences = re.compile(r'(\s|^)(-+)(?=\s|$)')
 
 # Escape sequence of up to six consecutive '#', preceded
 # and followed by whitespace or start/end of fragment, as
 # it might be confused with an ATX heading
-re_escape_misc_hashes = re.compile(r'(\s|^)(#{1,6}(?:\s|$))')
+re_escape_misc_hashes = re.compile(r'(\s|^)(#{1,6})(?=\s|$)')
 
 # Escape '.' or ')' preceded by up to nine digits, as it might be
 # confused with a list item
-re_escape_misc_list_items = re.compile(r'((?:\s|^)[0-9]{1,9})([.)](?:\s|$))')
+re_escape_misc_list_items = re.compile(r'((?:\s|^)[0-9]{1,9})([.)])(?=\s|$)')
 
 # Find consecutive backtick sequences in a string
 re_backtick_runs = re.compile(r'`+')
