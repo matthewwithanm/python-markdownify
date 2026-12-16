@@ -693,8 +693,9 @@ class MarkdownConverter(object):
                 lines = text.split('\n')
                 new_lines = []
                 for line in lines:
+                    # Keep non-breaking spaces in the text measured by fill().
                     line = line.lstrip(' \t\r\n')
-                    line_no_trailing = line.rstrip()
+                    line_no_trailing = line.rstrip(' \t\r\n')
                     trailing = line[len(line_no_trailing):]
                     line = fill(line,
                                 width=self.options['wrap_width'],

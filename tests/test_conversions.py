@@ -87,6 +87,8 @@ def test_blockquote_wrap_with_break():
     html = '<blockquote>one two three<br>four five six</blockquote>'
     assert md(html, wrap=True, wrap_width=10) == '\n> one two\n> three  \n> four five\n> six\n\n'
     assert md(html, wrap=True, wrap_width=10, newline_style=BACKSLASH) == '\n> one two\n> three\\\n> four five\n> six\n\n'
+    html = '<blockquote>one two&nbsp;<br>three</blockquote>'
+    assert md(html, wrap=True, wrap_width=7) == '\n> one\n> two\u00a0  \n> three\n\n'
 
 
 def test_br():
