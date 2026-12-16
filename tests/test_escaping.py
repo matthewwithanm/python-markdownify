@@ -75,3 +75,10 @@ def test_misc():
     assert md('not a number) x', escape_misc=True) == r'not a number) x'
     assert md('|not table|', escape_misc=True) == r'\|not table\|'
     assert md(r'\ &lt;foo> &amp;amp; | ` `', escape_misc=False) == r'\ <foo> &amp; | ` `'
+
+
+def test_escape_misc_adjacent_markers():
+    assert md('#\n## Section', escape_misc=True) == '\\#\n\\## Section'
+    assert md('-\n- item', escape_misc=True) == '\\-\n\\- item'
+    assert md('1. 2) 3.', escape_misc=True) == r'1\. 2\) 3\.'
+    assert md('1. 2) 3.', escape_misc=False) == '1. 2) 3.'
