@@ -48,3 +48,9 @@ def test_strip_pre_long_indentation():
     elapsed = time.monotonic() - start
     assert result == '```\n' + text + '\n```'
     assert elapsed < 5
+
+
+def test_processing_instruction():
+    assert markdownify('A<?target data?>B') == 'AB'
+    assert markdownify('&lt;?target data?&gt;') == '<?target data?>'
+    assert md('<ul><li>A</li></ul><?target data?>') == '\n\n* A\n'

@@ -1,4 +1,4 @@
-from bs4 import BeautifulSoup, Comment, Doctype, NavigableString, Tag
+from bs4 import BeautifulSoup, Comment, Doctype, NavigableString, ProcessingInstruction, Tag
 from textwrap import fill
 import re
 
@@ -144,11 +144,11 @@ def _is_block_content_element(el):
     In a block context, returns:
 
     - True for content elements (tags and non-whitespace text)
-    - False for non-content elements (whitespace text, comments, doctypes)
+    - False for non-content elements (whitespace text, comments, doctypes, processing instructions)
     """
     if isinstance(el, Tag):
         return True
-    elif isinstance(el, (Comment, Doctype)):
+    elif isinstance(el, (Comment, Doctype, ProcessingInstruction)):
         return False  # (subclasses of NavigableString, must test first)
     elif isinstance(el, NavigableString):
         return el.strip() != ''
@@ -245,8 +245,8 @@ class MarkdownConverter(object):
             if isinstance(el, Tag):
                 # Tags are always processed.
                 return False
-            elif isinstance(el, (Comment, Doctype)):
-                # Comment and Doctype elements are always ignored.
+            elif isinstance(el, (Comment, Doctype, ProcessingInstruction)):
+                # Comments, doctypes and processing instructions are always ignored.
                 # (subclasses of NavigableString, must test first)
                 return True
             elif isinstance(el, NavigableString):
