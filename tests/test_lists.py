@@ -51,6 +51,31 @@ def test_ol():
     assert md('<ol start="1234"><li><p>first para</p><p>second para</p></li><li><p>third para</p><p>fourth para</p></li></ol>') == '\n\n1234. first para\n\n      second para\n1235. third para\n\n      fourth para\n'
 
 
+def test_reversed_ol():
+    html = '<ol reversed><li>three</li><li>two</li><li>one</li></ol>'
+    assert md(html) == '\n\n* 3\\. three\n* 2\\. two\n* 1\\. one\n'
+
+
+def test_reversed_ol_start():
+    html = '<ol reversed start="1"><li>first</li><li>second</li><li>third</li></ol>'
+    assert md(html, bullets='-') == '\n\n- 1\\. first\n- 0\\. second\n- -1\\. third\n'
+
+
+def test_reversed_ol_value():
+    html = '<ol reversed start="8"><li>A</li><li value="4">B</li><li>C</li></ol>'
+    assert md(html) == '\n\n* 8\\. A\n* 4\\. B\n* 3\\. C\n'
+
+
+def test_reversed_ol_invalid_numbers():
+    html = '<ol reversed start="bad"><li>A</li><li value="1.5">B</li></ol>'
+    assert md(html) == '\n\n* 2\\. A\n* 1\\. B\n'
+
+
+def test_reversed_ol_nested_contents():
+    html = '<ol reversed><li><strong>A</strong><ol><li>child</li></ol></li><!-- gap --><li>B</li></ol>'
+    assert md(html) == '\n\n* 2\\. **A**\n  1. child\n* 1\\. B\n'
+
+
 def test_nested_ols():
     assert md(nested_ols) == '\n\n1. 1\n   1. a\n      1. I\n      2. II\n      3. III\n   2. b\n   3. c\n2. 2\n3. 3\n'
 
