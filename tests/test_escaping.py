@@ -13,6 +13,17 @@ def test_underscore():
     assert md('_hey_dude_', escape_underscores=False) == r'_hey_dude_'
 
 
+def test_inline_image_alt():
+    # an inline image is replaced by its alt text, which is document text and
+    # gets the same whitespace handling and escaping as any other text node
+    assert md('<h3>A <img src="/i.png" alt="*b*"/> C</h3>') == '\n\n### A \\*b\\* C\n\n'
+    assert md('<h3>A <img src="/i.png" alt="&lt;b&gt;"/> C</h3>', escape_misc=True) == '\n\n### A \\<b\\> C\n\n'
+    assert md('<table><tr><td><img src="/i.png" alt="&lt;b&gt;"/></td></tr></table>', escape_misc=True) == '\n\n|  |\n| --- |\n| \\<b\\> |\n\n'
+    assert md('<h3>A <img src="/i.png" alt="b&#10;&#10;c"/> C</h3>') == '\n\n### A b c C\n\n'
+    # inside a preformatted element the alt text is left alone, like other text
+    assert md('<h3><code><img src="/i.png" alt="*b*"/></code></h3>') == '\n\n### `*b*`\n\n'
+
+
 def test_xml_entities():
     assert md('&amp;', escape_misc=True) == r'\&'
 

@@ -587,7 +587,12 @@ class MarkdownConverter(object):
         title_part = ' "%s"' % title.replace('"', r'\"') if title else ''
         if ('_inline' in parent_tags
                 and el.parent.name not in self.options['keep_inline_images_in']):
-            return alt
+            # the alt text stands in for the image as inline document text, so
+            # give it the whitespace handling and escaping that process_text
+            # would give a text node in the same position
+            if '_noformat' in parent_tags:
+                return alt
+            return self.escape(re_all_whitespace.sub(' ', alt), parent_tags)
 
         return '![%s](%s%s)' % (alt, src, title_part)
 
