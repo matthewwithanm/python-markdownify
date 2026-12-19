@@ -619,8 +619,8 @@ class MarkdownConverter(object):
         if next_sibling and next_sibling.name not in ['ul', 'ol']:
             before_paragraph = True
         if 'li' in parent_tags:
-            # remove trailing newline if we're in a nested list
-            return '\n' + text.rstrip()
+            # A blank line ends the nested list before the parent item's continuation.
+            return '\n' + text.rstrip() + ('\n\n' if before_paragraph else '')
         return '\n\n' + text + ('\n' if before_paragraph else '')
 
     convert_ul = convert_list
