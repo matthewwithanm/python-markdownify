@@ -68,6 +68,11 @@ def test_ul():
     assert md('<ul><li><p>first para</p><p>second para</p></li><li><p>third para</p><p>fourth para</p></li></ul>') == '\n\n* first para\n\n  second para\n* third para\n\n  fourth para\n'
 
 
+def test_adjacent_lists():
+    assert md('<ol><li>a</li></ol><ul><li>b</li></ul>') == '\n\n1. a\n\n* b\n'
+    assert md('<ul><li>a</li></ul><ol><li>b</li></ol>') == '\n\n* a\n\n1. b\n'
+
+
 def test_inline_ul():
     assert md('<p>foo</p><ul><li>a</li><li>b</li></ul><p>bar</p>') == '\n\nfoo\n\n* a\n* b\n\nbar\n\n'
     assert md('foo<ul><li>bar</li></ul>baz') == 'foo\n\n* bar\n\nbaz'
