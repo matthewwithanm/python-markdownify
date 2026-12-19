@@ -139,6 +139,12 @@ keep_inline_images_in
   that should be allowed to contain inline images, for example ``['td']``.
   Defaults to an empty list.
 
+table_cell_block_breaks
+  Set to ``True`` to separate paragraphs, divs and list items inside a table
+  cell with ``<br>``. For example, ``<td><div>One</div><div>Two</div></td>``
+  produces a cell containing ``One<br>Two``. The Markdown renderer must
+  support inline HTML. Defaults to ``False``.
+
 table_infer_header
   Controls handling of tables with no header row (as indicated by ``<thead>``
   or ``<th>``). When set to ``True``, the first body row is used as the header row.
