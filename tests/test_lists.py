@@ -81,6 +81,16 @@ def test_nested_uls():
     assert md(nested_uls) == '\n\n* 1\n  + a\n    - I\n    - II\n    - III\n  + b\n  + c\n* 2\n* 3\n'
 
 
+def test_parent_text_after_nested_list():
+    html = '<ul><li>Check<ul><li>Logs</li></ul>Deploy</li><li>Monitor</li></ul>'
+    assert md(html) == '\n\n* Check\n  + Logs\n\n  Deploy\n* Monitor\n'
+
+
+def test_parent_inline_markup_after_nested_list():
+    html = '<ol start="10"><li>Check<ol><li>Logs</li></ol><!-- note --><b>Deploy</b></li></ol>'
+    assert md(html) == '\n\n10. Check\n    1. Logs\n\n    **Deploy**\n'
+
+
 def test_bullets():
     assert md(nested_uls, bullets='-') == '\n\n- 1\n  - a\n    - I\n    - II\n    - III\n  - b\n  - c\n- 2\n- 3\n'
 
