@@ -355,3 +355,16 @@ def test_table_cell_block_breaks_preserve_spaces_around_a_transparent_wrapper():
     html = html.replace('aside', 'div')
     assert md(html, table_cell_block_breaks=True, strip=['div']) == expected
     assert md(html, table_cell_block_breaks=True, convert=['table', 'tr', 'th', 'td', 'p']) == expected
+
+
+def test_table_cell_block_breaks_after_backslashes():
+    html = (
+        r'<table><tr><th><div>D:\Reports\</div><div>Archived</div></th></tr>'
+        r'<tr><td><p>First\</p><p>Last\</p></td></tr></table>'
+    )
+    assert md(html, table_cell_block_breaks=True) == (
+        '\n\n| D:\\Reports\\\\<br>Archived |\n| --- |\n| First\\\\<br>Last\\ |\n\n'
+    )
+    assert md(html, table_cell_block_breaks=True, escape_misc=True) == (
+        '\n\n| D:\\\\Reports\\\\<br>Archived |\n| --- |\n| First\\\\<br>Last\\\\ |\n\n'
+    )

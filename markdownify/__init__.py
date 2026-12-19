@@ -764,6 +764,10 @@ class MarkdownConverter(object):
         original = ''.join(text for text in child_strings if text)
         leading = original[:len(original) - len(original.lstrip())]
         trailing = original[len(original.rstrip()):]
+        # An odd run of backslashes would escape the '<' of the inserted break.
+        for i, line in enumerate(lines[:-1]):
+            if (len(line) - len(line.rstrip('\\'))) % 2:
+                lines[i] += '\\'
         return [leading + '<br>'.join(lines) + trailing]
 
     def convert_td(self, el, text, parent_tags):
