@@ -26,6 +26,9 @@ re_extract_newlines = re.compile(r'^(\n*)((?:.*[^\n])?)(\n*)$', flags=re.DOTALL)
 
 # Escape miscellaneous special Markdown characters
 re_escape_misc_chars = re.compile(r'([]\\&<`[>~=+|])')
+# A generated label is literal text, even with escape_misc disabled. In
+# particular, brackets must not start another link inside the outer link.
+re_link_label = re.compile(r'([]\\<`[>|]|&(?=#|[a-zA-Z][a-zA-Z0-9]*;))')
 
 # Escape sequence of one or more consecutive '-', preceded
 # and followed by whitespace or start/end of fragment, as it
@@ -436,16 +439,31 @@ class MarkdownConverter(object):
         text = (text or '').rstrip()
         return '\n\n%s\n%s\n\n' % (text, pad_char * len(text)) if text else ''
 
+    def get_link_label(self, el, parent_tags):
+        # Fall back for icon-only links, without turning a hidden element or
+        # an explicitly different control into an extra link.
+        if ((el.get('role') or 'link').strip().lower() != 'link'
+                or any('hidden' in node.attrs or (node.get('aria-hidden') or '').strip().lower() == 'true'
+                       for node in [el] + list(el.parents))):
+            return ''
+        return (el.get('aria-label') or '').strip()
+
     def convert_a(self, el, text, parent_tags):
         if '_noformat' in parent_tags:
             return text
+        href = el.get('href')
+        use_label = href and (not text or text.isspace())
+        if use_label:
+            text = re_all_whitespace.sub(' ', self.get_link_label(el, parent_tags))
+            if not self.options['escape_misc']:
+                text = re_link_label.sub(r'\\\1', text)
+            text = self.escape(text, parent_tags)
         prefix, suffix, text = chomp(text)
         if not text:
             return ''
-        href = el.get('href')
         title = el.get('title')
         # For the replacement see #29: text nodes underscores are escaped
-        if (self.options['autolinks']
+        if (not use_label and self.options['autolinks']
                 and text.replace(r'\_', '_') == href
                 and not title
                 and not self.options['default_title']):

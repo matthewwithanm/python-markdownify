@@ -18,6 +18,43 @@ def test_a():
     assert md('<a href="https://community.kde.org/Get_Involved">https://community.kde.org/Get_Involved</a>', autolinks=False) == '[https://community.kde.org/Get\\_Involved](https://community.kde.org/Get_Involved)'
 
 
+def test_a_aria_label_fallback():
+    html = '<a href="/search" aria-label="Search"><svg aria-hidden="true"></svg></a>'
+    assert md('Go ' + html + ' now') == 'Go [Search](/search) now'
+
+
+def test_a_aria_label_whitespace_and_escaping():
+    html = '<a href="/guide" title="PDF" aria-label="  Read_me\n *now* &amp; later  "> </a>'
+    assert md(html, escape_misc=True) == r'[Read\_me \*now\* \& later](/guide "PDF")'
+    assert md(html, escape_underscores=False, escape_asterisks=False) == '[Read_me *now* & later](/guide "PDF")'
+
+
+def test_a_aria_label_limits():
+    assert md('<a href="/home" aria-label="Home"><b>Start</b></a>') == '[**Start**](/home)'
+    assert md('<a href="/home" aria-label="Home"><img src="logo.png" alt="Logo"></a>') == '[![Logo](logo.png)](/home)'
+    assert md('<a href="/home" aria-label="  "></a>') == ''
+    assert md('<a aria-label="Home"></a>') == ''
+    assert md('<code>x<a href="/home" aria-label="Home"></a></code>') == '`x`'
+
+
+def test_icon_literal_label():
+    html = '<a href="/go" aria-label="Read [this](other)"></a>'
+    assert md(html) == r'[Read \[this\](other)](/go)'
+    assert md(html, escape_misc=True) == r'[Read \[this\](other)](/go)'
+    assert md('<a href="/go" aria-label="C:\\"></a>') == r'[C:\\](/go)'
+    assert md('<a href="/go" aria-label="&lt;br&gt; `x` &amp;copy; A|B"></a>') == r'[\<br\> \`x\` \&copy; A\|B](/go)'
+
+
+def test_icon_path_label():
+    assert md('<a href="/go" aria-label="/go"></a>') == '[/go](/go)'
+
+
+def test_icon_hidden_or_button():
+    assert md('<a href="/go" aria-hidden="true" aria-label="Up"></a>') == ''
+    assert md('<a href="/go" hidden aria-label="Up"></a>') == ''
+    assert md('<a href="/go" role="button" aria-label="Up"></a>') == ''
+
+
 def test_a_spaces():
     assert md('foo <a href="http://google.com">Google</a> bar') == 'foo [Google](http://google.com) bar'
     assert md('foo<a href="http://google.com"> Google</a> bar') == 'foo [Google](http://google.com) bar'
