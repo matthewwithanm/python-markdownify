@@ -22,6 +22,13 @@ Installation
 ``pip install markdownify``
 
 
+Release notes
+=============
+
+See the `GitHub release notes <https://github.com/matthewwithanm/python-markdownify/releases>`_
+for changes between versions.
+
+
 Usage
 =====
 
