@@ -87,3 +87,10 @@ def test_bullets():
 
 def test_li_text():
     assert md('<ul><li>foo <a href="#">bar</a></li><li>foo bar  </li><li>foo <b>bar</b>   <i>space</i>.</ul>') == '\n\n* foo [bar](#)\n* foo bar\n* foo **bar** *space*.\n'
+
+
+def test_list_items_without_end_tags():
+    assert md('<ul><li>a<li>b</ul>') == '\n\n* a\n* b\n'
+    assert md('<ol><li>a<li>b</ol>') == '\n\n1. a\n2. b\n'
+    assert md('<ul><li>a<ul><li>b<li>c</ul><li>d</ul>') == '\n\n* a\n  + b\n  + c\n* d\n'
+    assert md('<ul><li><p>a<li>b</ul>') == '\n\n* a\n* b\n'

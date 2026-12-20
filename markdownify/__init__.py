@@ -174,6 +174,68 @@ def _next_block_content_sibling(el):
     return None
 
 
+# Elements whose end tag may be omitted: the open elements that a start tag of
+# the same kind closes, and whether it closes them only through phrasing
+# content (lists) or through anything up to the enclosing table (tables). See
+# the HTML spec, "optional tags" and the tree construction rules for these tags.
+_IMPLIED_END_TAGS = {
+    'li': ({'li'}, False),
+    'dt': ({'dt', 'dd'}, False),
+    'dd': ({'dt', 'dd'}, False),
+    'td': ({'td', 'th', 'caption'}, True),
+    'th': ({'td', 'th', 'caption'}, True),
+    'tr': ({'tr', 'caption'}, True),
+    'thead': ({'thead', 'tbody', 'tfoot', 'caption'}, True),
+    'tbody': ({'thead', 'tbody', 'tfoot', 'caption'}, True),
+    'tfoot': ({'thead', 'tbody', 'tfoot', 'caption'}, True),
+}
+
+# Elements that a list item start tag doesn't close: the "special" elements
+# of the HTML spec, except address, div and p.
+_LIST_ITEM_SCOPE = {
+    'applet', 'area', 'article', 'aside', 'base', 'basefont', 'bgsound',
+    'blockquote', 'body', 'br', 'button', 'caption', 'center', 'col',
+    'colgroup', 'dd', 'details', 'dir', 'dl', 'dt', 'embed', 'fieldset',
+    'figcaption', 'figure', 'footer', 'form', 'frame', 'frameset', 'h1', 'h2',
+    'h3', 'h4', 'h5', 'h6', 'head', 'header', 'hgroup', 'hr', 'html',
+    'iframe', 'img', 'input', 'li', 'link', 'listing', 'main', 'marquee',
+    'menu', 'meta', 'nav', 'noembed', 'noframes', 'noscript', 'object', 'ol',
+    'param', 'plaintext', 'pre', 'script', 'search', 'section', 'select',
+    'source', 'style', 'summary', 'table', 'tbody', 'td', 'template',
+    'textarea', 'tfoot', 'th', 'thead', 'title', 'tr', 'track', 'ul', 'wbr',
+    'xmp',
+}
+
+
+def _implied_closed_ancestor(el):
+    """Return the ancestor that the start tag of ``el`` implicitly closes."""
+    closes, in_table = _IMPLIED_END_TAGS[el.name]
+    for ancestor in el.parents:
+        if ancestor.name in closes:
+            return ancestor
+        if in_table:
+            if ancestor.name == 'table':
+                return None
+        elif ancestor.name in _LIST_ITEM_SCOPE:
+            return None
+    return None
+
+
+def _close_implied_end_tags(soup):
+    """Move elements nested by a parser that doesn't apply implied end tags.
+
+    Python's ``html.parser`` nests ``<li>A<li>B`` as ``<li>A<li>B</li></li>``
+    instead of making the items siblings, as browsers do. Move such an element
+    and the siblings after it out of the elements its start tag closes.
+    """
+    for el in soup.find_all(list(_IMPLIED_END_TAGS)):
+        closed = _implied_closed_ancestor(el)
+        while closed is not None and el.parent is not closed.parent:
+            parent = el.parent
+            for node in reversed([el] + list(el.next_siblings)):
+                parent.insert_after(node.extract())
+
+
 class MarkdownConverter(object):
     class DefaultOptions:
         autolinks = True
@@ -221,6 +283,7 @@ class MarkdownConverter(object):
 
     def convert(self, html):
         soup = BeautifulSoup(html, **self.options['bs4_options'])
+        _close_implied_end_tags(soup)
         return self.convert_soup(soup)
 
     def convert_soup(self, soup):
