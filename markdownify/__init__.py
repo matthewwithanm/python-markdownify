@@ -42,6 +42,11 @@ re_escape_misc_hashes = re.compile(r'(\s|^)(#{1,6}(?:\s|$))')
 # confused with a list item
 re_escape_misc_list_items = re.compile(r'((?:\s|^)[0-9]{1,9})([.)](?:\s|$))')
 
+# Escape a '!' that ends a fragment (ignoring trailing whitespace, which may
+# still be stripped), as the '[' of an adjacent link conversion would
+# otherwise combine with it into an image
+re_escape_misc_trailing_exclamation = re.compile(r'!(?=\s*\Z)')
+
 # Find consecutive backtick sequences in a string
 re_backtick_runs = re.compile(r'`+')
 
@@ -425,6 +430,7 @@ class MarkdownConverter(object):
             text = re_escape_misc_dash_sequences.sub(r'\1\\\2', text)
             text = re_escape_misc_hashes.sub(r'\1\\\2', text)
             text = re_escape_misc_list_items.sub(r'\1\\\2', text)
+            text = re_escape_misc_trailing_exclamation.sub(r'\\!', text)
 
         if self.options['escape_asterisks']:
             text = text.replace('*', r'\*')
