@@ -319,3 +319,8 @@ def test_table_infer_header():
     assert md(table_with_colspan, table_infer_header=True) == '\n\n| Name | | Age |\n| --- | --- | --- |\n| Jill | Smith | 50 |\n| Eve | Jackson | 94 |\n\n'
     assert md(table_with_undefined_colspan, table_infer_header=True) == '\n\n| Name | Age |\n| --- | --- |\n| Jill | Smith |\n\n'
     assert md(table_with_colspan_missing_head, table_infer_header=True) == '\n\n| Name | | Age |\n| --- | --- | --- |\n| Jill | Smith | 50 |\n| Eve | Jackson | 94 |\n\n'
+
+
+def test_table_without_end_tags():
+    assert md('<table><tr><th>Name<th>Age<tr><td>Jill<td>50</table>') == '\n\n| Name | Age |\n| --- | --- |\n| Jill | 50 |\n\n'
+    assert md('<table><thead><tr><th>Name<th>Age<tbody><tr><td>Jill<td>50<tr><td>Eve<td>94</table>') == '\n\n| Name | Age |\n| --- | --- |\n| Jill | 50 |\n| Eve | 94 |\n\n'
