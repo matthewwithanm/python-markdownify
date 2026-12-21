@@ -156,6 +156,16 @@ def _is_block_content_element(el):
         return False
 
 
+def _starts_with_block_markup(el):
+    """Find the first content through transparent list item wrappers."""
+    while isinstance(el, Tag) and el.name in ('li', 'div', 'section', 'article'):
+        el = next((child for child in el.children if _is_block_content_element(child)), None)
+    return isinstance(el, Tag) and (
+        el.name in ('pre', 'blockquote', 'ul', 'ol', 'dl', 'table', 'hr')
+        or re_html_heading.match(el.name) is not None
+    )
+
+
 def _reversed_list_number(el):
     """Count down from the nearest explicit value or the list's starting number."""
     offset = 0
@@ -665,7 +675,9 @@ class MarkdownConverter(object):
         else:
             if ordered:
                 # CommonMark renumbers ordered lists, so keep descending numbers in the text.
-                text = r'%s\. %s' % (_reversed_list_number(el), text)
+                # Keep leading fences, headings and other block markers on their own line.
+                separator = '\n\n' if _starts_with_block_markup(el) else ' '
+                text = r'%s\.%s%s' % (_reversed_list_number(el), separator, text)
             depth = -1
             while el:
                 if el.name == 'ul' or (el.name == 'ol' and el.has_attr('reversed')):

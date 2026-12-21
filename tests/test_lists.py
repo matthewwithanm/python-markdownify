@@ -56,6 +56,11 @@ def test_reversed_ol():
     assert md(html) == '\n\n* 3\\. three\n* 2\\. two\n* 1\\. one\n'
 
 
+def test_reversed_ol_leading_blocks():
+    html = '<ol reversed><li><pre>a</pre><p>after</p></li><li><div><h3>Title</h3></div></li></ol>'
+    assert md(html) == '\n\n* 2\\.\n\n  ```\n  a\n  ```\n\n  after\n* 1\\.\n\n  ### Title\n'
+
+
 def test_reversed_ol_start():
     html = '<ol reversed start="1"><li>first</li><li>second</li><li>third</li></ol>'
     assert md(html, bullets='-') == '\n\n- 1\\. first\n- 0\\. second\n- -1\\. third\n'
