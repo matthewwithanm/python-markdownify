@@ -311,6 +311,20 @@ def test_pre():
     assert md("<p>foo</p>\n<pre>bar</pre>\n</p>baz</p>", sub_symbol="^") == "\n\nfoo\n\n```\nbar\n```\n\nbaz"
 
 
+def test_pre_in_inline_element():
+    # text in a <pre> is emitted unescaped, so it has to stay inside a code
+    # span where a fence cannot start a line of its own
+    assert md('<b><pre>&lt;i&gt;foo&lt;/i&gt;</pre></b>') == '**`<i>foo</i>`**'
+    assert md('<em><pre>foo\nbar</pre></em>') == '*`foo bar`*'
+    assert md('<a href="link"><pre>foo</pre></a>') == '[`foo`](link)'
+    assert md('<sub><pre>foo</pre></sub>', sub_symbol='~') == '~`foo`~'
+    assert md('<b><pre>a```b</pre></b>') == '**```` a```b ````**'
+    assert md('<h1><pre>foo</pre></h1>', heading_style=ATX) == '\n\n# `foo`\n\n'
+    assert md('<table><tr><td><pre>foo</pre></td></tr></table>') == '\n\n|  |\n| --- |\n| `foo` |\n\n'
+    assert md('<dl><dt><pre>foo</pre></dt><dd>bar</dd></dl>') == '\n\n`foo`\n:   bar\n\n'
+    assert md('<pre>foo<pre>bar</pre>baz</pre>') == '\n\n```\nfoobarbaz\n```\n\n'
+
+
 def test_q():
     assert md('foo <q>quote</q> bar') == 'foo "quote" bar'
     assert md('foo <q cite="https://example.com">quote</q> bar') == 'foo "quote" bar'
