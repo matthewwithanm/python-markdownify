@@ -66,6 +66,12 @@ STRIP = 'strip'
 STRIP_ONE = 'strip_one'
 
 
+# Tags whose conversion emits the converted content on a single line, so a
+# child block element cannot start a line of its own
+_single_line_tags = frozenset(('a', 'b', 'strong', 'i', 'em',
+                               'del', 's', 'sub', 'sup', 'dt'))
+
+
 def strip1_pre(text):
     """Strip one leading and trailing newline from a <pre> string."""
     text = re_pre_lstrip1.sub('', text)
@@ -689,6 +695,17 @@ class MarkdownConverter(object):
     def convert_pre(self, el, text, parent_tags):
         if not text:
             return ''
+
+        if '_noformat' in parent_tags:
+            # the enclosing preformatted element delimits this text already
+            return text
+
+        if ('_inline' in parent_tags
+                or not parent_tags.isdisjoint(_single_line_tags)):
+            # a code fence has to start a line of its own, which it cannot do
+            # inside an inline element, so use a code span instead
+            return self.convert_code(el, re_all_whitespace.sub(' ', text), parent_tags)
+
         code_language = self.options['code_language']
 
         if self.options['code_language_callback']:
