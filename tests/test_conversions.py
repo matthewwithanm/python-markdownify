@@ -316,6 +316,13 @@ def test_q():
     assert md('foo <q cite="https://example.com">quote</q> bar') == 'foo "quote" bar'
 
 
+def test_q_in_code():
+    for tag in ('code', 'kbd', 'samp'):
+        assert md(f'<{tag}>a<q>b_c</q>d</{tag}>') == '`ab_cd`'
+    assert md('<pre><span><q>text</q></span></pre>') == '\n\n```\ntext\n```\n\n'
+    assert md('<q><code>text</code></q>') == '"`text`"'
+
+
 def test_script():
     assert md('foo <script>var foo=42;</script> bar') == 'foo  bar'
 
