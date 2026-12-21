@@ -156,6 +156,37 @@ def _is_block_content_element(el):
         return False
 
 
+def _starts_with_block_markup(el):
+    """Find the first content through transparent list item wrappers."""
+    while isinstance(el, Tag) and el.name in ('li', 'div', 'section', 'article'):
+        el = next((child for child in el.children if _is_block_content_element(child)), None)
+    return isinstance(el, Tag) and (
+        el.name in ('pre', 'blockquote', 'ul', 'ol', 'dl', 'table', 'hr')
+        or re_html_heading.match(el.name) is not None
+    )
+
+
+def _reversed_list_number(el):
+    """Count down from the nearest explicit value or the list's starting number."""
+    offset = 0
+    item = el
+    while item is not None:
+        if item.name == 'li':
+            if item.has_attr('value'):
+                try:
+                    return int(item['value']) - offset
+                except ValueError:
+                    pass
+            offset += 1
+        item = item.previous_sibling
+    if el.parent.has_attr('start'):
+        try:
+            return int(el.parent['start']) - offset + 1
+        except ValueError:
+            pass
+    return 1 + sum(sibling.name == 'li' for sibling in el.next_siblings)
+
+
 def _prev_block_content_sibling(el):
     """Returns the first previous sibling that is a content element, else None."""
     while el is not None:
@@ -634,16 +665,22 @@ class MarkdownConverter(object):
 
         # determine list item bullet character to use
         parent = el.parent
-        if parent is not None and parent.name == 'ol':
+        ordered = parent is not None and parent.name == 'ol'
+        if ordered and not parent.has_attr('reversed'):
             if parent.get("start") and str(parent.get("start")).isnumeric():
                 start = int(parent.get("start"))
             else:
                 start = 1
             bullet = '%s.' % (start + len(el.find_previous_siblings('li')))
         else:
+            if ordered:
+                # CommonMark renumbers ordered lists, so keep descending numbers in the text.
+                # Keep leading fences, headings and other block markers on their own line.
+                separator = '\n\n' if _starts_with_block_markup(el) else ' '
+                text = r'%s\.%s%s' % (_reversed_list_number(el), separator, text)
             depth = -1
             while el:
-                if el.name == 'ul':
+                if el.name == 'ul' or (el.name == 'ol' and el.has_attr('reversed')):
                     depth += 1
                 el = el.parent
             bullets = self.options['bullets']
