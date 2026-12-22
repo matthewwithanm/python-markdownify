@@ -17,12 +17,13 @@ def main(argv=sys.argv[1:]):
                         default=sys.stdin,
                         help="The html file to convert. Defaults to STDIN if not "
                         "provided.")
-    parser.add_argument('-s', '--strip', nargs='*',
-                        help="A list of tags to strip. This option can't be used with "
-                        "the --convert option.")
-    parser.add_argument('-c', '--convert', nargs='*',
-                        help="A list of tags to convert. This option can't be used with "
-                        "the --strip option.")
+    filters = parser.add_mutually_exclusive_group()
+    filters.add_argument('-s', '--strip', nargs='*',
+                         help="A list of tags to strip. This option can't be used with "
+                         "the --convert option.")
+    filters.add_argument('-c', '--convert', nargs='*',
+                         help="A list of tags to convert. This option can't be used with "
+                         "the --strip option.")
     parser.add_argument('-a', '--autolinks', action='store_true',
                         help="A boolean indicating whether the 'automatic link' style "
                         "should be used when a 'a' tag's contents match its href.")
