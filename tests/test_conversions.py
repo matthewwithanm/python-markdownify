@@ -252,6 +252,31 @@ def test_img():
     assert md('<img src="/path/to/img.jpg" alt="Alt text" />') == '![Alt text](/path/to/img.jpg)'
 
 
+def test_img_in_code():
+    for tag in ('code', 'kbd', 'samp'):
+        assert md(f'<{tag}>a<img src="icon.png" alt="*"/>b</{tag}>') == '`a*b`'
+
+
+def test_img_in_pre():
+    assert md('<pre><img src="icon.png" alt="output"/></pre>') == '\n\n```\noutput\n```\n\n'
+
+
+def test_decorative_img_in_code():
+    assert md('<code>a<img src="icon.png"/>b</code>') == '`ab`'
+
+
+def test_img_in_stripped_code():
+    html = '<code><img src="icon.png" alt="icon"/></code>'
+    assert md(html, strip=['code']) == '![icon](icon.png)'
+    assert md(html, convert=['img']) == '![icon](icon.png)'
+
+
+def test_img_in_nested_code():
+    html = '<pre><code><img src="icon.png" alt="*icon*"/></code></pre>'
+    assert md(html, strip=['pre']) == '![*icon*](icon.png)'
+    assert md(html, strip=['code']) == '\n\n```\n*icon*\n```\n\n'
+
+
 def test_video():
     assert md('<video src="/path/to/video.mp4" poster="/path/to/img.jpg">text</video>') == '[![text](/path/to/img.jpg)](/path/to/video.mp4)'
     assert md('<video src="/path/to/video.mp4">text</video>') == '[text](/path/to/video.mp4)'

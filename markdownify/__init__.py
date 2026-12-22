@@ -282,6 +282,9 @@ class MarkdownConverter(object):
 
         # if this tag is a preformatted element, add a '_noformat' parent pseudo-tag
         if node.name in {'pre', 'code', 'kbd', 'samp'}:
+            # A stripped wrapper sets _noformat but emits no code delimiters.
+            if (node.name == 'pre' or '_noformat' not in parent_tags) and self.should_convert_tag(node.name):
+                parent_tags_for_children.add('_code_context')
             parent_tags_for_children.add('_noformat')
 
         # Convert the children elements into a list of result strings.
@@ -582,6 +585,8 @@ class MarkdownConverter(object):
 
     def convert_img(self, el, text, parent_tags):
         alt = el.attrs.get('alt', None) or ''
+        if '_code_context' in parent_tags:
+            return alt
         src = el.attrs.get('src', None) or ''
         title = el.attrs.get('title', None) or ''
         title_part = ' "%s"' % title.replace('"', r'\"') if title else ''
