@@ -387,8 +387,9 @@ class MarkdownConverter(object):
         """Given a tag name, find and return the conversion function."""
         tag_name = tag_name.lower()
 
-        # Handle strip/convert exclusion options
-        if not self.should_convert_tag(tag_name):
+        # Handle strip/convert exclusion options. The root '[document]' node is
+        # not an HTML tag and must always run document-level formatting.
+        if tag_name != '[document]' and not self.should_convert_tag(tag_name):
             return None
 
         # Look for an explicitly defined conversion function by tag name first

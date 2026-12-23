@@ -3,7 +3,9 @@ Test whitelisting/blacklisting of specific tags.
 
 """
 
-from markdownify import markdownify, LSTRIP, RSTRIP, STRIP, STRIP_ONE
+import pytest
+
+from markdownify import MarkdownConverter, markdownify, LSTRIP, RSTRIP, STRIP, STRIP_ONE
 from .utils import md
 
 
@@ -33,6 +35,37 @@ def test_strip_document():
     assert markdownify("<p>Hello</p>", strip_document=RSTRIP) == "\n\nHello"
     assert markdownify("<p>Hello</p>", strip_document=STRIP) == "Hello"
     assert markdownify("<p>Hello</p>", strip_document=None) == "\n\nHello\n\n"
+
+
+def test_strip_document_with_convert():
+    html = "<p><b>Hello</b> <a href='https://example.com'>world</a></p>"
+    assert markdownify(html, convert=['p', 'b']) == "**Hello** world"
+    assert markdownify("<p>Hello</p>", convert=['p']) == "Hello"
+    assert markdownify("<p>Hello</p>", convert=['p'], strip_document=LSTRIP) == "Hello\n\n"
+    assert markdownify("<p>Hello</p>", convert=['p'], strip_document=RSTRIP) == "\n\nHello"
+    assert markdownify("<p>Hello</p>", convert=['p'], strip_document=STRIP) == "Hello"
+    assert markdownify("<p>Hello</p>", convert=['p'], strip_document=None) == "\n\nHello\n\n"
+    assert markdownify("\n\nHello\n\n", convert=[]) == "Hello"
+    assert markdownify("\n\nHello\n\n", convert=[], strip_document=None) == "\nHello\n"
+    with pytest.raises(ValueError, match="Invalid value for strip_document"):
+        markdownify("<p>Hello</p>", convert=['p'], strip_document="invalid")
+
+
+def test_strip_document_with_custom_tag_filter():
+    class OnlyParagraphsConverter(MarkdownConverter):
+        def should_convert_tag(self, tag):
+            return tag == 'p'
+
+    assert OnlyParagraphsConverter().convert("<p><b>Hello</b></p>") == "Hello"
+    assert OnlyParagraphsConverter(strip_document=None).convert("<p><b>Hello</b></p>") == "\n\nHello\n\n"
+
+
+def test_custom_document_converter_with_convert():
+    class CustomDocumentConverter(MarkdownConverter):
+        def convert__document_(self, el, text, parent_tags):
+            return "[%s]" % super().convert__document_(el, text, parent_tags)
+
+    assert CustomDocumentConverter(convert=['p']).convert("<p>Hello</p>") == "[Hello]"
 
 
 def test_strip_pre():
