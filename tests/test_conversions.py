@@ -377,3 +377,12 @@ def test_spaces():
     assert md(' <ol> <li> x </li> <li> y </li> </ol> ') == '\n\n1. x\n2. y\n'
     assert md(' <ul> <li> x </li> <li> y </li> </ol> ') == '\n\n* x\n* y\n'
     assert md('test <pre> foo </pre> bar') == 'test\n\n```\n foo\n```\n\nbar'
+
+
+def test_nested_emphasis_aliases():
+    assert md('<b>x<b>y</b></b>') == '**xy**'
+    assert md('<strong>x<span><b>y</b></span>z</strong>') == '**xyz**'
+    assert md('<i>x<em>y</em></i>', strong_em_symbol=UNDERSCORE) == '_xy_'
+    assert md('<del>x<s>y</s></del>') == '~~xy~~'
+    assert md('<strong>x<b>y</b></strong>', strip=['strong']) == 'x**y**'
+    assert md('<sup>x<sup>y</sup></sup>', sup_symbol='<sup>') == '<sup>x<sup>y</sup></sup>'

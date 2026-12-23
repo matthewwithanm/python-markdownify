@@ -106,6 +106,11 @@ def abstract_inline_conversion(markup_fn):
         if markup_prefix.startswith('<') and markup_prefix.endswith('>'):
             markup_suffix = '</' + markup_prefix[1:]
         else:
+            # Aliases such as b and strong share a converter. Repeating its
+            # delimiters can close the outer span instead of nesting it.
+            if any(getattr(self.get_conv_fn_cached(tag), '__func__', None) is implementation
+                   for tag in parent_tags):
+                return text
             markup_suffix = markup_prefix
         if '_noformat' in parent_tags:
             return text
