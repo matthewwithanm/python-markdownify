@@ -36,6 +36,22 @@ def test_a_shortcut():
     assert text == '<http://google.com>'
 
 
+def test_a_shortcut_escaped_label():
+    url = 'https://example.org/a*b_c'
+    assert md(f'<a href="{url}">{url}</a>') == f'<{url}>'
+    assert md(f'<a href="{url}">{url}</a>', escape_asterisks=False) == f'<{url}>'
+
+
+def test_a_shortcut_query_string():
+    html = '<a href="https://example.org/?a=1&amp;b=2">https://example.org/?a=1&amp;b=2</a>'
+    assert md(html, escape_misc=True) == '<https://example.org/?a=1&b=2>'
+
+
+def test_a_shortcut_escaped_delimiter():
+    html = '<a href="https://example.org/a&gt;b">https://example.org/a&gt;b</a>'
+    assert md(html, escape_misc=True) == r'[https://example.org/a\>b](https://example.org/a>b)'
+
+
 def test_a_no_autolinks():
     assert md('<a href="https://google.com">https://google.com</a>', autolinks=False) == '[https://google.com](https://google.com)'
 
