@@ -207,6 +207,17 @@ def test_hn_nested_simple_tag():
     # assert md('<h3>A <ul><li>li1</i><li>l2</li></ul></h3>', heading_style=ATX) == '\n### A li1 li2 B\n\n'
 
 
+def test_hn_inline():
+    # headings in a table cell or another heading must stay separate from the adjacent text
+    assert md('<td>before<h4>Title</h4>after</td>') == ' before Title after |'
+    assert md('<td>before <h4>Title</h4> after</td>') == ' before Title after |'
+    assert md('<td><h4>First</h4><p>text</p></td>') == ' First  text |'
+    assert md('<th><h4>First</h4><h4>Second</h4></th>') == ' First  Second |'
+    assert md('<td><h4>Title</h4></td>') == ' Title |'
+    assert md('<h3>A <h4>B</h4> C</h3>') == '\n\n### A B C\n\n'
+    assert md('<td>before<h4>&nbsp;Title</h4>after</td>') == ' before \xa0Title after |'
+
+
 def test_hn_nested_img():
     image_attributes_to_markdown = [
         ("", "", ""),
