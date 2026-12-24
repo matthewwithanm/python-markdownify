@@ -17,6 +17,12 @@ def test_do_not_strip():
     assert text == '[Some Text](https://github.com/matthewwithanm)'
 
 
+def test_unconverted_container_keeps_surrounding_whitespace():
+    for options in [{'strip': ['nav']}, {'convert': ['b']}]:
+        assert md('<nav>Menu</nav>\n<nav>Text</nav>', **options) == 'Menu\nText'
+        assert md('<b>a</b><nav> b </nav><b>c</b>', **options) == '**a** b **c**'
+
+
 def test_convert():
     text = md('<a href="https://github.com/matthewwithanm">Some Text</a>', convert=['a'])
     assert text == '[Some Text](https://github.com/matthewwithanm)'

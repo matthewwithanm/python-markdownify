@@ -123,8 +123,9 @@ def test_del():
     inline_tests('del', '~~')
 
 
-def test_div_section_article():
-    for tag in ['div', 'section', 'article']:
+def test_div_like_elements():
+    for tag in ['div', 'section', 'article', 'address', 'aside', 'details', 'dialog', 'fieldset',
+                'footer', 'form', 'header', 'hgroup', 'legend', 'main', 'nav', 'search', 'summary']:
         assert md(f'<{tag}>456</{tag}>') == '\n\n456\n\n'
         assert md(f'123<{tag}>456</{tag}>789') == '123\n\n456\n\n789'
         assert md(f'123<{tag}>\n 456 \n</{tag}>789') == '123\n\n456\n\n789'

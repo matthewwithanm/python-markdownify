@@ -116,6 +116,12 @@ def abstract_inline_conversion(markup_fn):
     return implementation
 
 
+# Block-level elements that are converted like <div>
+CONTAINER_TAGS = frozenset((
+    'address', 'aside', 'details', 'dialog', 'fieldset', 'footer', 'form', 'header',
+    'hgroup', 'legend', 'main', 'nav', 'search', 'summary'))
+
+
 def _todict(obj):
     return dict((k, getattr(obj, k)) for k in dir(obj) if not k.startswith('_'))
 
@@ -239,7 +245,7 @@ class MarkdownConverter(object):
 
         # Collect child elements to process, ignoring whitespace-only text elements
         # adjacent to the inner/outer boundaries of block elements.
-        should_remove_inside = should_remove_whitespace_inside(node)
+        should_remove_inside = self._removes_whitespace_inside(node)
 
         def _can_ignore(el):
             if isinstance(el, Tag):
@@ -256,7 +262,7 @@ class MarkdownConverter(object):
                 elif should_remove_inside and (not el.previous_sibling or not el.next_sibling):
                     # Inside block elements (excluding <pre>), ignore adjacent whitespace elements.
                     return True
-                elif should_remove_whitespace_outside(el.previous_sibling) or should_remove_whitespace_outside(el.next_sibling):
+                elif self._removes_whitespace_outside(el.previous_sibling) or self._removes_whitespace_outside(el.next_sibling):
                     # Outside block elements (including <pre>), ignore adjacent whitespace elements.
                     return True
                 else:
@@ -363,12 +369,12 @@ class MarkdownConverter(object):
         # remove leading whitespace at the start or just after a
         # block-level element; remove traliing whitespace at the end
         # or just before a block-level element.
-        if (should_remove_whitespace_outside(el.previous_sibling)
-                or (should_remove_whitespace_inside(el.parent)
+        if (self._removes_whitespace_outside(el.previous_sibling)
+                or (self._removes_whitespace_inside(el.parent)
                     and not el.previous_sibling)):
             text = text.lstrip(' \t\r\n')
-        if (should_remove_whitespace_outside(el.next_sibling)
-                or (should_remove_whitespace_inside(el.parent)
+        if (self._removes_whitespace_outside(el.next_sibling)
+                or (self._removes_whitespace_inside(el.parent)
                     and not el.next_sibling)):
             text = text.rstrip()
 
@@ -405,6 +411,15 @@ class MarkdownConverter(object):
 
         # No conversion function was found
         return None
+
+    def _is_converted_container(self, el):
+        return bool(el) and el.name in CONTAINER_TAGS and self.should_convert_tag(el.name)
+
+    def _removes_whitespace_inside(self, el):
+        return should_remove_whitespace_inside(el) or self._is_converted_container(el)
+
+    def _removes_whitespace_outside(self, el):
+        return should_remove_whitespace_outside(el) or self._is_converted_container(el)
 
     def should_convert_tag(self, tag):
         """Given a tag name, return whether to convert based on strip/convert options."""
@@ -511,9 +526,22 @@ class MarkdownConverter(object):
         text = text.strip()
         return '\n\n%s\n\n' % text if text else ''
 
+    convert_address = convert_div
     convert_article = convert_div
-
+    convert_aside = convert_div
+    convert_details = convert_div
+    convert_dialog = convert_div
+    convert_fieldset = convert_div
+    convert_footer = convert_div
+    convert_form = convert_div
+    convert_header = convert_div
+    convert_hgroup = convert_div
+    convert_legend = convert_div
+    convert_main = convert_div
+    convert_nav = convert_div
+    convert_search = convert_div
     convert_section = convert_div
+    convert_summary = convert_div
 
     convert_em = abstract_inline_conversion(lambda self: self.options['strong_em_symbol'])
 
