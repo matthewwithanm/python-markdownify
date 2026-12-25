@@ -388,3 +388,7 @@ def test_spaces():
     assert md(' <ol> <li> x </li> <li> y </li> </ol> ') == '\n\n1. x\n2. y\n'
     assert md(' <ul> <li> x </li> <li> y </li> </ol> ') == '\n\n* x\n* y\n'
     assert md('test <pre> foo </pre> bar') == 'test\n\n```\n foo\n```\n\nbar'
+
+
+def test_hn_inside_code_in_table_cell():
+    assert md('<td><code>foo<h4>bar</h4>baz</code></td>') == ' `foobarbaz` |'

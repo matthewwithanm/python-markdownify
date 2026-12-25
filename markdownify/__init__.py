@@ -558,6 +558,8 @@ class MarkdownConverter(object):
 
     def convert_hN(self, n, el, text, parent_tags):
         # convert_hN() converts <hN> tags, where N is any integer
+        if '_noformat' in parent_tags:
+            return text
         if '_inline' in parent_tags:
             return ' ' + text.strip(' \t\r\n') + ' '
 
