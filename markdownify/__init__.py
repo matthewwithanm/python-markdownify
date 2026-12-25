@@ -558,8 +558,10 @@ class MarkdownConverter(object):
 
     def convert_hN(self, n, el, text, parent_tags):
         # convert_hN() converts <hN> tags, where N is any integer
-        if '_inline' in parent_tags:
+        if '_noformat' in parent_tags:
             return text
+        if '_inline' in parent_tags:
+            return ' ' + text.strip(' \t\r\n') + ' '
 
         # Markdown does not support heading depths of n > 6
         n = max(1, min(6, n))
