@@ -27,6 +27,25 @@ def test_long_whitespace_run():
     assert time.monotonic() - start < 5
 
 
+@pytest.mark.parametrize('html, expected', [
+    ('<p>foo</p><blockquote></blockquote><p>bar</p>', '\n\nfoo\n\nbar\n\n'),
+    ('<p>foo</p><blockquote></blockquote><blockquote></blockquote><p>bar</p>', '\n\nfoo\n\nbar\n\n'),
+    ('<blockquote></blockquote><p>bar</p>', '\n\nbar\n\n'),
+    ('foo<blockquote></blockquote><p>bar</p>', 'foo\n\nbar\n\n'),
+    ('<p>foo</p><span>\n</span><p>bar</p>', '\n\nfoo\n\nbar\n\n'),
+    ('<blockquote><p>a</p><blockquote></blockquote><p>b</p></blockquote>', '\n> a\n>\n> b\n\n'),
+    ('<ul><li>a</li><li></li><li></li><li>b</li></ul>', '\n\n* a\n* b\n'),
+    ('<dl><dt>term1</dt><dd>def1</dd><dt></dt><dt>term2</dt><dd>def2</dd></dl>', '\n\nterm1\n:   def1\n\nterm2\n:   def2\n\n'),
+    ('<blockquote></blockquote><blockquote></blockquote>', '\n'),
+    ('<span>a</span>\n<span>b</span>', 'a\nb'),
+])
+def test_newline_only_children_collapse(html, expected):
+    # Newline-only child results (e.g. empty blockquotes, list items,
+    # definition terms/descriptions, or newline-only inline tags) must not
+    # break newline collapsing between adjacent siblings.
+    assert md(html) == expected
+
+
 @pytest.mark.parametrize('text, expected', [
     ('  indented', '  indented'), ('x  ', 'x'), ('x \n ', 'x'),
     ('', ''), ('  \n  ', ''), ('\tx\t', '\tx\t'),
