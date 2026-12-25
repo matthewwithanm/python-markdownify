@@ -312,7 +312,10 @@ class MarkdownConverter(object):
                     leading_nl = '\n' * num_newlines
 
                 # Add the results to the updated child string list.
-                updated_child_strings.extend([leading_nl, content, trailing_nl])
+                if content:
+                    updated_child_strings.extend([leading_nl, content, trailing_nl])
+                else:
+                    updated_child_strings.append(leading_nl)
 
             child_strings = updated_child_strings
 
