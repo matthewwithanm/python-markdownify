@@ -250,6 +250,14 @@ def test_i():
 def test_img():
     assert md('<img src="/path/to/img.jpg" alt="Alt text" title="Optional title" />') == '![Alt text](/path/to/img.jpg "Optional title")'
     assert md('<img src="/path/to/img.jpg" alt="Alt text" />') == '![Alt text](/path/to/img.jpg)'
+    # srcset-only images use the first candidate URL instead of an empty destination
+    assert md('<img srcset="/path/to/img.jpg 1x, /path/to/img@2x.jpg 2x" alt="Alt text" />') == '![Alt text](/path/to/img.jpg)'
+    assert md('<img srcset="/path/to/img.jpg 480w, /path/to/img-large.jpg 800w" alt="Alt text" />') == '![Alt text](/path/to/img.jpg)'
+    assert md('<img srcset="/path/to/img.jpg, /path/to/img@2x.jpg 2x" alt="Alt text" />') == '![Alt text](/path/to/img.jpg)'
+    # an explicit src still wins over srcset
+    assert md('<img src="/path/to/img.jpg" srcset="/path/to/other.jpg 1x" alt="Alt text" />') == '![Alt text](/path/to/img.jpg)'
+    # <picture> images may carry the URL only on a <source> sibling
+    assert md('<picture><source srcset="/path/to/img.webp" type="image/webp" /><img alt="Alt text" /></picture>') == '![Alt text](/path/to/img.webp)'
 
 
 def test_video():
