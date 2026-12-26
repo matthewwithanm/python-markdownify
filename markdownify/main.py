@@ -77,6 +77,8 @@ def main(argv=sys.argv[1:]):
                              "'html5lib'.")
 
     args = parser.parse_args(argv)
+    if args.wrap and args.wrap_width <= 0:
+        parser.error('--wrap-width must be a positive integer when --wrap is used')
     print(markdownify(**vars(args)))
 
 
