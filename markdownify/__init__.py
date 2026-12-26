@@ -80,6 +80,25 @@ def strip_pre(text):
     return text
 
 
+def _first_srcset_url(srcset):
+    """Return the URL of the first candidate in a ``srcset`` attribute.
+
+    Per the HTML parsing rules for srcset, a candidate URL is collected up
+    to the first whitespace character, so commas inside the URL itself
+    (e.g. in a ``data:`` URI) are kept. A trailing comma on the URL means
+    the candidate has no descriptors.
+    """
+    if not srcset:
+        return ''
+    rest = srcset.lstrip(' \t\n\r\f,')
+    if not rest:
+        return ''
+    url = rest.split(None, 1)[0].rstrip(',')
+    if re.fullmatch(r'[0-9]+(\.[0-9]+)?[wxh]', url):
+        return ''  # a bare descriptor with no URL is not a usable candidate
+    return url
+
+
 def chomp(text):
     """
     If the text in an inline tag like b, a, or em contains a leading or trailing
@@ -583,6 +602,15 @@ class MarkdownConverter(object):
     def convert_img(self, el, text, parent_tags):
         alt = el.attrs.get('alt', None) or ''
         src = el.attrs.get('src', None) or ''
+        if not src:
+            # Responsive images may carry the URL only in srcset, either on
+            # the <img> itself or on a <source> sibling inside <picture>.
+            src = _first_srcset_url(el.attrs.get('srcset', None))
+        if not src and el.parent is not None and el.parent.name == 'picture':
+            for source in el.parent.find_all('source'):
+                src = _first_srcset_url(source.attrs.get('srcset', None))
+                if src:
+                    break
         title = el.attrs.get('title', None) or ''
         title_part = ' "%s"' % title.replace('"', r'\"') if title else ''
         if ('_inline' in parent_tags
