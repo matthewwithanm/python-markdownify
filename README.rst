@@ -241,6 +241,15 @@ Use ``markdownify example.html > example.md`` or pipe input from stdin
 Call ``markdownify -h`` to see all available options.
 They are the same as listed above and take the same arguments.
 
+When invoking the CLI from Python, pass a list of arguments explicitly::
+
+    from markdownify.main import main
+
+    main(['example.html', '--heading-style', 'atx'])
+
+Calling ``main()`` reads the current process arguments at call time.
+Calling ``main([])`` reads HTML from standard input with the default options.
+
 
 Development
 ===========

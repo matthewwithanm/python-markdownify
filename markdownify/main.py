@@ -7,7 +7,7 @@ from markdownify import markdownify, ATX, ATX_CLOSED, UNDERLINED, \
     SPACES, BACKSLASH, ASTERISK, UNDERSCORE
 
 
-def main(argv=sys.argv[1:]):
+def main(argv=None):
     parser = argparse.ArgumentParser(
         prog='markdownify',
         description='Converts html to markdown.',
