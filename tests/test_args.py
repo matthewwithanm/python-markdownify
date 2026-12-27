@@ -46,3 +46,12 @@ def bs4_options():
     assert markdownify("<p>Hello</p>", bs4_options="html.parser") == "Hello"
     assert markdownify("<p>Hello</p>", bs4_options=["html.parser"]) == "Hello"
     assert markdownify("<p>Hello</p>", bs4_options={"features": "html.parser"}) == "Hello"
+
+
+def test_strip_script_and_style():
+    html = 'Hello<script>var x = 1;</script><style>p { color: red }</style>'
+    assert md(html) == 'Hello'
+    assert md(html, strip=['script']) == 'Hello'
+    assert md(html, strip=['style']) == 'Hello'
+    assert md(html, strip=['script', 'style']) == 'Hello'
+    assert md(html, convert=['b']) == 'Hello'
