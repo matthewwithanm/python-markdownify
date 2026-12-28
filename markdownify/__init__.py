@@ -387,8 +387,11 @@ class MarkdownConverter(object):
         """Given a tag name, find and return the conversion function."""
         tag_name = tag_name.lower()
 
-        # Handle strip/convert exclusion options
-        if not self.should_convert_tag(tag_name):
+        # Handle strip/convert exclusion options. The contents of <script> and
+        # <style> are removed rather than converted, so excluding those tags
+        # would otherwise emit their contents as document text.
+        if (tag_name not in {'script', 'style'}
+                and not self.should_convert_tag(tag_name)):
             return None
 
         # Look for an explicitly defined conversion function by tag name first
