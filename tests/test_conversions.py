@@ -1,4 +1,6 @@
-from markdownify import ATX, ATX_CLOSED, BACKSLASH, SPACES, UNDERSCORE
+from bs4 import BeautifulSoup
+
+from markdownify import ATX, ATX_CLOSED, BACKSLASH, SPACES, UNDERSCORE, MarkdownConverter
 from .utils import md
 
 
@@ -84,6 +86,17 @@ def test_br():
     # html.parser may nest text inside <br> when mixing <br> and <br />; text must not be lost
     assert md('a<br>b<br />c') == 'a  \nb  \nc'
     assert md('a<br>b<br />c', newline_style=BACKSLASH) == 'a\\\nb\\\nc'
+
+
+def test_mixed_breaks_in_heading():
+    assert md('<h3>New<br>York<br />City</h3>') == '\n\n### New York City\n\n'
+
+
+def test_inline_break_with_nested_text():
+    # Reproduce the tree built by older html.parser builders even on newer Beautiful Soup.
+    soup = BeautifulSoup('<td>New<br/></td>', 'html.parser')
+    soup.br.append('York')
+    assert MarkdownConverter().convert_soup(soup) == ' New York |'
 
 
 def test_code():
