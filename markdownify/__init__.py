@@ -250,8 +250,9 @@ class MarkdownConverter(object):
                 # (subclasses of NavigableString, must test first)
                 return True
             elif isinstance(el, NavigableString):
-                if str(el).strip() != '':
-                    # Non-whitespace text nodes are always processed.
+                if str(el).strip(' \t\r\n') != '':
+                    # As in process_text, keep non-breaking spaces even when
+                    # an inline tag puts them in a separate text node.
                     return False
                 elif should_remove_inside and (not el.previous_sibling or not el.next_sibling):
                     # Inside block elements (excluding <pre>), ignore adjacent whitespace elements.
