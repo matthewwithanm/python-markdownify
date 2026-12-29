@@ -18,6 +18,18 @@ def test_whitespace():
     assert md(' a  b \n\n c ') == ' a b\nc '
 
 
+@pytest.mark.parametrize('wrap', [False, True])
+@pytest.mark.parametrize('tag, content, expected', [
+    ('p', '<span>Hello</span>', 'Hello'),
+    ('p', '<strong>Hello</strong>', '**Hello**'),
+    ('blockquote', '<a href="/docs">Docs</a>', '[Docs](/docs)'),
+])
+def test_leading_nonbreaking_space_before_inline_tag(tag, content, expected, wrap):
+    prefix = '> ' if tag == 'blockquote' else ''
+    html = f'<{tag}> \n&nbsp;&nbsp;{content}</{tag}>'
+    assert markdownify(html, wrap=wrap) == prefix + '\u00a0\u00a0' + expected
+
+
 def test_long_whitespace_run():
     # A long run of spaces with no newline must not be rescanned from every
     # position while collapsing newline whitespace. The linear implementation
