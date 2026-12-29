@@ -45,6 +45,14 @@ re_escape_misc_list_items = re.compile(r'((?:\s|^)[0-9]{1,9})([.)](?:\s|$))')
 # Find consecutive backtick sequences in a string
 re_backtick_runs = re.compile(r'`+')
 
+# Match a destination that CommonMark reads as an autolink inside '<...>':
+# an absolute URI (a scheme, a colon, then no space or angle bracket) or an
+# email address. Any other '<...>' is parsed as raw HTML or as literal text.
+re_autolink_destination = re.compile(
+    r'[A-Za-z][A-Za-z0-9+.\-]{1,31}:[^\x00-\x20<>\x7f]*'
+    r"|[A-Za-z0-9.!#$%&'*+/=?^_`{|}~\-]+@[A-Za-z0-9](?:[A-Za-z0-9.\-]*[A-Za-z0-9])?"
+)
+
 # Heading styles
 ATX = 'atx'
 ATX_CLOSED = 'atx_closed'
@@ -448,7 +456,8 @@ class MarkdownConverter(object):
         if (self.options['autolinks']
                 and text.replace(r'\_', '_') == href
                 and not title
-                and not self.options['default_title']):
+                and not self.options['default_title']
+                and re_autolink_destination.fullmatch(href)):
             # Shortcut syntax
             return '<%s>' % href
         if self.options['default_title'] and not title:

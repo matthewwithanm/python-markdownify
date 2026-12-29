@@ -36,6 +36,18 @@ def test_a_shortcut():
     assert text == '<http://google.com>'
 
 
+def test_a_shortcut_destination():
+    # the shortcut form is only a link when the destination is an absolute URI
+    # or an email address; anything else is read as raw HTML or literal text
+    assert md('<a href="mailto:me@example.com">mailto:me@example.com</a>') == '<mailto:me@example.com>'
+    assert md('<a href="me@example.com">me@example.com</a>') == '<me@example.com>'
+    assert md('<a href="/a/b">/a/b</a>') == '[/a/b](/a/b)'
+    assert md('<a href="#frag">#frag</a>') == '[#frag](#frag)'
+    assert md('<a href="script">script</a>') == '[script](script)'
+    assert md('<a href="script">script</a>alert(1)<a href="/script">/script</a>', escape_misc=True) == '[script](script)alert(1)[/script](/script)'
+    assert md('<a href="img src=x onerror=alert(1)">img src=x onerror=alert(1)</a>') == '[img src=x onerror=alert(1)](img src=x onerror=alert(1))'
+
+
 def test_a_no_autolinks():
     assert md('<a href="https://google.com">https://google.com</a>', autolinks=False) == '[https://google.com](https://google.com)'
 
