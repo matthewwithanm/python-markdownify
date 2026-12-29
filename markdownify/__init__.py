@@ -97,14 +97,15 @@ def abstract_inline_conversion(markup_fn):
     """
     This abstracts all simple inline tags like b, em, del, ...
     Returns a function that wraps the chomped text in a pair of the string
-    that is returned by markup_fn, with '/' inserted in the string used after
-    the text if it looks like an HTML tag. markup_fn is necessary to allow for
+    that is returned by markup_fn, using the matching closing tag if the
+    markup looks like an HTML tag. markup_fn is necessary to allow for
     references to self.strong_em_symbol etc.
     """
     def implementation(self, el, text, parent_tags):
         markup_prefix = markup_fn(self)
         if markup_prefix.startswith('<') and markup_prefix.endswith('>'):
-            markup_suffix = '</' + markup_prefix[1:]
+            tag_name = re.split(r'\s', markup_prefix[1:-1], maxsplit=1)[0]
+            markup_suffix = '</%s>' % tag_name
         else:
             markup_suffix = markup_prefix
         if '_noformat' in parent_tags:

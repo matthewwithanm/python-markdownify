@@ -347,12 +347,14 @@ def test_sub():
     assert md('<sub>foo</sub>') == 'foo'
     assert md('<sub>foo</sub>', sub_symbol='~') == '~foo~'
     assert md('<sub>foo</sub>', sub_symbol='<sub>') == '<sub>foo</sub>'
+    assert md('H<sub>2</sub>O', sub_symbol='<sub class="formula">') == 'H<sub class="formula">2</sub>O'
 
 
 def test_sup():
     assert md('<sup>foo</sup>') == 'foo'
     assert md('<sup>foo</sup>', sup_symbol='^') == '^foo^'
     assert md('<sup>foo</sup>', sup_symbol='<sup>') == '<sup>foo</sup>'
+    assert md('x<sup>2</sup>', sup_symbol='<span style="vertical-align: super">') == 'x<span style="vertical-align: super">2</span>'
 
 
 def test_lang():
