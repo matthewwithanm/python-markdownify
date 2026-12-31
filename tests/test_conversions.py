@@ -287,6 +287,15 @@ def test_p():
     assert md('<p>&nbsp;x y</p>', wrap=True, wrap_width=80) == '\n\n\u00a0x y\n\n'
 
 
+def test_wrap_backslash_breaks():
+    options = dict(wrap=True, wrap_width=5, newline_style=BACKSLASH)
+    assert md('<p>hello <br>world</p>', **options) == '\n\nhello \\\nworld\n\n'
+    assert md('<p>a bcd<br>next</p>', **options) == '\n\na bcd\\\nnext\n\n'
+    assert md('<p>a bcd<br><br>next</p>', **options) == '\n\na bcd\\\n\\\nnext\n\n'
+    # A literal backslash at the end of the paragraph still counts towards the width.
+    assert md('<p>a bcd\\</p>', **options) == '\n\na\nbcd\\\n\n'
+
+
 def test_pre():
     assert md('<pre>test\n    foo\nbar</pre>') == '\n\n```\ntest\n    foo\nbar\n```\n\n'
     assert md('<pre><code>test\n    foo\nbar</code></pre>') == '\n\n```\ntest\n    foo\nbar\n```\n\n'
