@@ -674,10 +674,16 @@ class MarkdownConverter(object):
             if self.options['wrap_width'] is not None:
                 lines = text.split('\n')
                 new_lines = []
-                for line in lines:
+                backslash_breaks = self.options['newline_style'].lower() == BACKSLASH
+                for index, line in enumerate(lines):
                     line = line.lstrip(' \t\r\n')
+                    # Keep the <br> marker out of fill so it can't wrap onto
+                    # a line of its own. The final line has no following break.
+                    marker = ''
+                    if backslash_breaks and index < len(lines) - 1 and line.endswith('\\'):
+                        line, marker = line[:-1], '\\'
                     line_no_trailing = line.rstrip()
-                    trailing = line[len(line_no_trailing):]
+                    trailing = line[len(line_no_trailing):] + marker
                     line = fill(line,
                                 width=self.options['wrap_width'],
                                 break_long_words=False,
