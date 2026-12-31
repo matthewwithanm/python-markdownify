@@ -703,7 +703,11 @@ class MarkdownConverter(object):
         else:
             raise ValueError('Invalid value for strip_pre: %s' % self.options['strip_pre'])
 
-        return '\n\n```%s\n%s\n```\n\n' % (code_language, text)
+        # A fence inside the code would end the block early, so use a longer one
+        longest_run = max((len(run) for run in re_backtick_runs.findall(text)), default=0)
+        fence = '`' * max(3, longest_run + 1)
+
+        return '\n\n%s%s\n%s\n%s\n\n' % (fence, code_language, text, fence)
 
     def convert_q(self, el, text, parent_tags):
         return '"' + text + '"'
