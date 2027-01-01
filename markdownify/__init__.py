@@ -393,8 +393,11 @@ class MarkdownConverter(object):
 
         # Look for an explicitly defined conversion function by tag name first
         convert_fn_name = "convert_%s" % re_make_convert_fn_name.sub("_", tag_name)
+        # convert_soup processes a whole document, not an individual tag.
+        if convert_fn_name == 'convert_soup':
+            return None
         convert_fn = getattr(self, convert_fn_name, None)
-        if convert_fn:
+        if callable(convert_fn):
             return convert_fn
 
         # If tag is any heading, handle with convert_hN() function

@@ -13,6 +13,12 @@ def test_soup():
     assert md('<div><span>Hello</div></span>') == '\n\nHello\n\n'
 
 
+@pytest.mark.parametrize('tag', ['soup', 'fn-cache'])
+def test_unknown_tags_matching_converter_attributes(tag):
+    html = f'<{tag}>a <b>bold</b> word</{tag}>'
+    assert markdownify(html) == 'a **bold** word'
+
+
 def test_whitespace():
     assert md(' a  b \t\t c ') == ' a b c '
     assert md(' a  b \n\n c ') == ' a b\nc '
