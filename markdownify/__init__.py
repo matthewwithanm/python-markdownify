@@ -349,7 +349,7 @@ class MarkdownConverter(object):
         text = str(el)
 
         # normalize whitespace if we're not inside a preformatted element
-        if 'pre' not in parent_tags:
+        if 'pre' not in parent_tags and 'textarea' not in parent_tags:
             if self.options['wrap']:
                 text = re_all_whitespace.sub(' ', text)
             else:

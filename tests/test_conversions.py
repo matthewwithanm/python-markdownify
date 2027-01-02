@@ -287,6 +287,15 @@ def test_p():
     assert md('<p>&nbsp;x y</p>', wrap=True, wrap_width=80) == '\n\n\u00a0x y\n\n'
 
 
+def test_textarea_preserves_indentation():
+    nested = 'service:\n  name: orders\n  replicas: 3'
+    root = 'service:\n  name: orders\nreplicas: 3'
+    for value in (nested, root):
+        html = f'<textarea readonly>{value}</textarea>'
+        assert md(html) == value
+        assert md(html, wrap=True) == value
+
+
 def test_pre():
     assert md('<pre>test\n    foo\nbar</pre>') == '\n\n```\ntest\n    foo\nbar\n```\n\n'
     assert md('<pre><code>test\n    foo\nbar</code></pre>') == '\n\n```\ntest\n    foo\nbar\n```\n\n'
